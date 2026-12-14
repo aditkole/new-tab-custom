@@ -922,55 +922,76 @@ test("pinned sites are on the page from its first paint without shifting it", as
   await expect(pinnedLinks(page).first()).not.toHaveAttribute("title");
 });
 
-test("pinned sites sit right below the search field, above the clock and date", async ({
+// The top edges of the page's parts, to compare their order down the page.
+async function layout(page) {
+  const top = async (selector) => (await page.locator(selector).boundingBox()).y;
+
+  return {
+    logo: await top(".helium-logo"),
+    clock: await top("#clock-block"),
+    search: await top("#search-form"),
+    sites: await top("#pinned-sites"),
+  };
+}
+
+test("the page runs logo, clock and date, search, then pinned sites", async ({ page }) => {
+  await savePinnedSites(page, [{ url: "https://github.com/", title: "github.com" }]);
+  await page.reload();
+
+  const { logo, clock, search, sites } = await layout(page);
+  const date = await page.locator("#date").boundingBox();
+
+  expect(clock).toBeGreaterThan(logo);
+  expect(search).toBeGreaterThan(date.y + date.height);
+  expect(sites).toBeGreaterThan(search);
+});
+
+test("the position setting moves the clock and date below search or pinned sites", async ({
   page,
 }) => {
   await savePinnedSites(page, [{ url: "https://github.com/", title: "github.com" }]);
   await page.reload();
 
-  const search = await page.locator("#search-form").boundingBox();
-  const row = await page.locator("#pinned-sites").boundingBox();
-  const clock = await page.locator("#clock-block").boundingBox();
-
-  expect(row.y).toBeGreaterThan(search.y + search.height);
-  expect(clock.y).toBeGreaterThan(row.y + row.height);
-});
-
-test("the position setting moves pinned sites below the clock and date", async ({ page }) => {
-  await savePinnedSites(page, [{ url: "https://github.com/", title: "github.com" }]);
-  await page.reload();
-
   await page.getByRole("button", { name: "Customize" }).click();
-  await page.locator("#search-settings > summary").click();
-  await page.getByLabel("Position").selectOption("Below clock and date");
+  await page.locator("#clock-settings > summary").click();
+  await page.getByLabel("Position").selectOption("Below search");
 
-  const search = await page.locator("#search-form").boundingBox();
-  const date = await page.locator("#date").boundingBox();
-  const row = await page.locator("#pinned-sites").boundingBox();
+  const belowSearch = await layout(page);
 
-  expect(date.y).toBeGreaterThan(search.y + search.height);
-  expect(row.y).toBeGreaterThan(date.y + date.height);
+  expect(belowSearch.search).toBeGreaterThan(belowSearch.logo);
+  expect(belowSearch.clock).toBeGreaterThan(belowSearch.search);
+  expect(belowSearch.sites).toBeGreaterThan(belowSearch.clock);
+
+  await page.getByLabel("Position").selectOption("Below shortcuts");
+
+  const belowSites = await layout(page);
+
+  expect(belowSites.sites).toBeGreaterThan(belowSites.search);
+  expect(belowSites.clock).toBeGreaterThan(belowSites.sites);
 
   // The choice is applied before the first paint of the next page.
   await page.reload();
 
-  const reloadedDate = await page.locator("#date").boundingBox();
-  const reloadedRow = await page.locator("#pinned-sites").boundingBox();
-
-  expect(reloadedRow.y).toBeGreaterThan(reloadedDate.y + reloadedDate.height);
+  expect(await layout(page)).toEqual(belowSites);
 });
 
-test("the position setting is unavailable while pinned sites are off", async ({ page }) => {
+test("the position setting is unavailable while the clock and date are hidden", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Customize" }).click();
-  await page.locator("#search-settings > summary").click();
-
-  await expect(page.getByLabel("Position")).toBeDisabled();
-
-  await page.getByRole("switch", { name: "Show shortcuts" }).check();
+  await page.locator("#clock-settings > summary").click();
 
   await expect(page.getByLabel("Position")).toBeEnabled();
-  await expect(page.getByLabel("Position")).toHaveValue("search");
+  await expect(page.getByLabel("Position")).toHaveValue("above-search");
+
+  await page.getByRole("switch", { name: "Show clock" }).uncheck();
+
+  await expect(page.getByLabel("Position")).toBeEnabled();
+
+  await page.getByRole("switch", { name: "Show date" }).uncheck();
+
+  await expect(page.getByLabel("Position")).toBeDisabled();
 });
 
 test("adds, renames, reorders, and removes pinned sites in Customize", async ({ page }) => {
@@ -1395,3 +1416,292 @@ for (const [name, options, expected] of [
     expect(stillHere).toBe(1);
   });
 }
+
+// A browser that grants the bookmarks permission and has the given bookmarks bar. The preview
+// has no extension APIs of its own, so Customize hides the setting without this. A test adds a
+// bookmark the way the browser reports one, with window.addBookmark().
+async function provideBookmarks(page, bar) {
+  await page.addInitScript((initial) => {
+    const bookmarks = structuredClone(initial);
+    const listeners = new Set();
+    const event = () => ({
+      addListener: (listener) => listeners.add(listener),
+      removeListener: (listener) => listeners.delete(listener),
+    });
+
+    window.addBookmark = (bookmark) => {
+      bookmarks.push(bookmark);
+
+      for (const listener of listeners) {
+        listener("new", bookmark);
+      }
+    };
+
+    window.chrome ??= {};
+    window.chrome.permissions = {
+      async request() {
+        sessionStorage.setItem("bookmarksGranted", "yes");
+
+        return true;
+      },
+
+      async contains() {
+        return sessionStorage.getItem("bookmarksGranted") === "yes";
+      },
+    };
+    window.chrome.bookmarks = {
+      async getTree() {
+        const bar = { id: "1", title: "Bookmarks bar", children: structuredClone(bookmarks) };
+
+        return [{ children: [bar] }];
+      },
+      onCreated: event(),
+      onRemoved: event(),
+      onChanged: event(),
+      onMoved: event(),
+      onChildrenReordered: event(),
+      onImportEnded: event(),
+    };
+  }, bar);
+}
+
+async function includeBookmarks(page) {
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+  await page.getByRole("switch", { name: "Include bookmarks bar" }).check();
+  await page.keyboard.press("Escape");
+}
+
+const bookmark = (title) => ({ title, url: `https://${title.toLowerCase()}.example/` });
+
+test("the bookmarks setting is hidden where bookmarks cannot be read", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+
+  await expect(page.getByRole("switch", { name: "Show shortcuts" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Include bookmarks bar" })).toBeHidden();
+});
+
+test("bookmarks cannot be included while shortcuts are off", async ({ page }) => {
+  await provideBookmarks(page, [bookmark("First")]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+
+  await expect(page.getByRole("switch", { name: "Include bookmarks bar" })).toBeDisabled();
+});
+
+test("bookmarks follow the shortcuts, with folders as menus", async ({ page }) => {
+  await provideBookmarks(page, [
+    { title: "GitHub", url: "https://github.com/" },
+    { title: "Example", url: "https://example.com/" },
+    { title: "Bookmarklet", url: "javascript:void 0" },
+    {
+      title: "Work",
+      children: [
+        { title: "Docs", url: "https://docs.example/guide" },
+        { title: "Team", children: [{ title: "Wiki", url: "https://wiki.example/" }] },
+      ],
+    },
+  ]);
+  await savePinnedSites(page, [{ url: "https://example.com/", title: "Pinned" }]);
+  await page.reload();
+
+  const row = page.getByRole("navigation", { name: "Shortcuts" });
+
+  await expect(row.locator(".pinned-title")).toHaveText(["Pinned"]);
+
+  await includeBookmarks(page);
+
+  // A bookmark that is pinned already is not shown twice, and a bookmarklet cannot open here.
+  await expect(row.locator(".pinned-title")).toHaveText(["Pinned", "GitHub", "Work"]);
+  await expect(row.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/",
+  );
+  await expect(row.getByRole("button", { name: "Show more" })).toHaveCount(0);
+
+  // A folder opens a menu; a folder inside it expands in place.
+  await expect(row.getByRole("link", { name: "Docs" })).toBeHidden();
+  await row.getByRole("button", { name: "Work" }).click();
+  await expect(row.getByRole("link", { name: "Docs" })).toBeVisible();
+  await expect(row.getByRole("link", { name: "Wiki" })).toBeHidden();
+  await row.getByText("Team").click();
+  await expect(row.getByRole("link", { name: "Wiki" })).toHaveAttribute(
+    "href",
+    "https://wiki.example/",
+  );
+
+  // The menu closes on Escape, like the browser's own.
+  await page.keyboard.press("Escape");
+  await expect(row.getByRole("link", { name: "Docs" })).toBeHidden();
+
+  // The choice is kept for the next new tab.
+  await page.reload();
+  await expect(row.locator(".pinned-title")).toHaveText(["Pinned", "GitHub", "Work"]);
+});
+
+test("eight shortcuts show in a row and an arrow shows the rest", async ({ page }) => {
+  const names = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await provideBookmarks(page, names.map(bookmark));
+  await savePinnedSites(page, []);
+  await page.reload();
+  await includeBookmarks(page);
+
+  const row = page.getByRole("navigation", { name: "Shortcuts" });
+  const tiles = row.locator(".pinned-site");
+  const more = row.getByRole("button", { name: "Show more" });
+
+  await expect(tiles).toHaveCount(10);
+  await expect(tiles.nth(7)).toBeVisible();
+  await expect(tiles.nth(8)).toBeHidden();
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+
+  const first = await tiles.first().boundingBox();
+  const eighth = await tiles.nth(7).boundingBox();
+  const clock = await page.locator(".clock-block").boundingBox();
+
+  expect(eighth.y).toBe(first.y);
+
+  // The rest open in a second row, under the first.
+  await more.click();
+
+  await expect(more).toHaveAttribute("aria-expanded", "true");
+  await expect(tiles.nth(9)).toBeVisible();
+
+  const ninth = await tiles.nth(8).boundingBox();
+
+  expect(ninth.y).toBeGreaterThan(first.y);
+  expect((await tiles.first().boundingBox()).y).toBe(first.y);
+
+  await more.click();
+
+  await expect(tiles.nth(8)).toBeHidden();
+  expect(await page.locator(".clock-block").boundingBox()).toEqual(clock);
+});
+
+test("a new bookmark appears without opening another tab", async ({ page }) => {
+  await provideBookmarks(page, [bookmark("First")]);
+  await savePinnedSites(page, []);
+  await page.reload();
+  await includeBookmarks(page);
+
+  const row = page.getByRole("navigation", { name: "Shortcuts" });
+
+  await expect(row.locator(".pinned-title")).toHaveText(["First"]);
+
+  await page.evaluate(() =>
+    window.addBookmark({ title: "Added later", url: "https://later.example/" }),
+  );
+
+  await expect(row.locator(".pinned-title")).toHaveText(["First", "Added later"]);
+  await expect(row.getByRole("link", { name: "Added later" })).toHaveAttribute(
+    "href",
+    "https://later.example/",
+  );
+});
+
+test("the page keeps its place while bookmarks load", async ({ page }) => {
+  await provideBookmarks(page, [bookmark("First")]);
+  await savePinnedSites(page, []);
+  await page.reload();
+  await includeBookmarks(page);
+
+  const row = page.getByRole("navigation", { name: "Shortcuts" });
+
+  await expect(row.locator(".pinned-title")).toHaveText(["First"]);
+
+  const search = await page.locator("#search-form").boundingBox();
+  const clock = await page.locator(".clock-block").boundingBox();
+
+  // Before the bookmarks are read, the row already holds its place.
+  await page.evaluate(() => {
+    document.querySelector("#pinned-sites").replaceChildren();
+    document.querySelector("#pinned-sites").hidden = true;
+  });
+
+  expect(await page.locator("#search-form").boundingBox()).toEqual(search);
+  expect(await page.locator(".clock-block").boundingBox()).toEqual(clock);
+});
+
+test("bookmarks turn themselves off when their permission is gone", async ({ page }) => {
+  await provideBookmarks(page, [bookmark("First")]);
+  await savePreferences(page, { showPinnedSites: true, showBookmarksBar: true });
+  await page.reload();
+
+  await expect(page.locator("#pinned-sites")).toBeHidden();
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem("helium-tab")).showBookmarksBar),
+    )
+    .toBe(false);
+});
+
+// The frost layer's box and cut-outs, beside the box that holds all the glass on the page.
+async function frost(page) {
+  return page.evaluate(() => {
+    const layer = document.querySelector("#frost");
+    const glass = [...document.querySelectorAll("#search-form, .site-icon.has-favicon")];
+    const boxes = glass.map((element) => element.getBoundingClientRect());
+    const box = layer.getBoundingClientRect();
+
+    return {
+      shown: getComputedStyle(layer).display !== "none",
+      pieces: (layer.style.clipPath.match(/M /g) ?? []).length,
+      layer: [box.left, box.top, box.right, box.bottom].map(Math.round),
+      glass: [
+        Math.min(...boxes.map((each) => each.left)),
+        Math.min(...boxes.map((each) => each.top)),
+        Math.max(...boxes.map((each) => each.right)),
+        Math.max(...boxes.map((each) => each.bottom)),
+      ].map(Math.round),
+    };
+  });
+}
+
+test("over Shimmer, one frosted layer is cut to the search field and site icons", async ({
+  page,
+}) => {
+  await provideBookmarks(page, [{ title: "Work", children: [bookmark("Docs")] }]);
+  await savePinnedSites(page, []);
+  await page.reload();
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.getByRole("radio", { name: "Shimmer" }).check();
+  await page.keyboard.press("Escape");
+
+  // Only the search field is glass so far.
+  await expect.poll(async () => (await frost(page)).pieces).toBe(1);
+  await expect.poll(async () => (await frost(page)).shown).toBe(true);
+
+  const alone = await frost(page);
+
+  expect(alone.layer).toEqual(alone.glass);
+
+  // A folder's icon joins it, and the layer grows to hold both.
+  await includeBookmarks(page);
+
+  await expect.poll(async () => (await frost(page)).pieces).toBe(2);
+
+  const both = await frost(page);
+
+  expect(both.layer).toEqual(both.glass);
+  expect(both.layer[3]).toBeGreaterThan(alone.layer[3]);
+
+  // No element blurs on its own: the layer does it once for all of them.
+  const blurred = await page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((element) => getComputedStyle(element).backdropFilter !== "none")
+      .map((element) => element.id || element.className),
+  );
+
+  expect(blurred).toEqual(["frost"]);
+});
+
+test("a plain page has no frosted layer", async ({ page }) => {
+  await page.goto("/");
+
+  expect((await frost(page)).shown).toBe(false);
+});

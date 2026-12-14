@@ -1,4 +1,10 @@
 import { createTranslator, languages, resolveLanguage } from "./i18n/index.js";
+import {
+  createBookmarks,
+  hasBookmarks,
+  onBookmarksRevoked,
+  requestBookmarks,
+} from "./lib/bookmarks.js";
 import { createClock } from "./lib/clock.js";
 import {
   backdrops,
@@ -14,6 +20,7 @@ import {
   requestServiceIcons,
   serviceIconsSupported,
 } from "./lib/service-icons.js";
+import { createFrost } from "./lib/frost.js";
 import { showSiteFavicons } from "./lib/site-favicons.js";
 import { renderPinnedSites } from "./lib/site-tiles.js";
 import { applyWallpaper, WALLPAPER_KEY } from "./lib/wallpaper.js";
@@ -202,6 +209,9 @@ function applyPreferences(updateAppearance = true) {
   void searchForm.updatePreview();
 }
 
+// The preferences that change what the pinned sites row shows.
+const ROW_KEYS = ["showServiceIcons", "largeSiteIcons", "showPinnedSites", "showBookmarksBar"];
+
 let settings;
 let settingsLoading = false;
 let settingsStyle;
@@ -253,6 +263,10 @@ $("open-settings").addEventListener("click", async () => {
             return showPinnedSitesWithIcons();
           }
 
+          if (key === "showBookmarksBar" && value) {
+            return requestBookmarks().then(showBookmarksBarWithIcons);
+          }
+
           updatePreference(key, value);
         },
         onPinnedSitesChange: updatePinnedSites,
@@ -292,7 +306,8 @@ function updatePreference(key, value) {
     applyPreferences();
   }
 
-  if (key === "showServiceIcons" || key === "showPinnedSites") {
+  if (ROW_KEYS.includes(key)) {
+    syncBookmarks();
     renderSites();
   }
 
@@ -350,15 +365,14 @@ function applyExternal(value) {
     return false;
   }
 
-  const rowChanged =
-    next.showServiceIcons !== preferences.showServiceIcons ||
-    next.showPinnedSites !== preferences.showPinnedSites;
+  const rowChanged = ROW_KEYS.some((key) => next[key] !== preferences[key]);
 
   preferences = next;
   void updateLanguage(true);
   settings?.refresh();
 
   if (rowChanged) {
+    syncBookmarks();
     renderSites();
   }
 
@@ -410,26 +424,81 @@ function showsSiteFavicons() {
   return preferences.showServiceIcons && serviceIconsSupported();
 }
 
+// The bookmarks bar's sites follow the pinned sites in the same row while both are on.
+const bookmarks = createBookmarks(renderSites, showsSiteFavicons);
+
+function syncBookmarks() {
+  if (preferences.showPinnedSites && preferences.showBookmarksBar) {
+    bookmarks.start();
+  } else {
+    bookmarks.stop();
+  }
+}
+
+// Pinned sites first, then the bookmarks that are not pinned already.
+function rowItems() {
+  if (!preferences.showPinnedSites) {
+    return [];
+  }
+
+  const pinnedUrls = new Set(pinned.sites.map((site) => site.url));
+  const added = bookmarks.items().filter((item) => !pinnedUrls.has(item.url));
+
+  return [...pinned.sites, ...added];
+}
+
 function renderSites() {
   const row = $("pinned-sites");
-  const links = [...row.querySelectorAll("a")];
-  const focused = links.indexOf(document.activeElement);
+  const tiles = [...row.querySelectorAll(".pinned-site")];
+  const focused = tiles.indexOf(document.activeElement);
 
-  renderPinnedSites(row, preferences.showPinnedSites ? pinned.sites : []);
+  renderPinnedSites(row, rowItems(), bookmarks.createFolder);
+  translator.apply(row);
 
   // Keep keyboard focus in the row when another tab or device changes it.
   if (focused !== -1) {
-    const next = row.querySelectorAll("a");
+    const next = row.querySelectorAll(".pinned-site");
     next[Math.min(focused, next.length - 1)]?.focus();
   }
 
   if (showsSiteFavicons()) {
-    void showSiteFavicons(row);
+    void showSiteFavicons(row, preferences.largeSiteIcons);
   }
 }
 
 if (showsSiteFavicons()) {
-  void showSiteFavicons($("pinned-sites"));
+  void showSiteFavicons($("pinned-sites"), preferences.largeSiteIcons);
+}
+
+createFrost($("frost"), document.querySelector(".start"), $("pinned-sites"));
+
+// The prompt also covers site icons, so granted bookmarks show them without a second switch.
+function showBookmarksBarWithIcons(granted) {
+  updatePreference("showBookmarksBar", granted);
+
+  if (granted && !preferences.showServiceIcons && serviceIconsSupported()) {
+    updatePreference("showServiceIcons", true);
+  }
+}
+
+// Turn bookmarks off when the permission was removed, such as from the extensions page.
+function disableBookmarksBar() {
+  if (preferences.showBookmarksBar) {
+    updatePreference("showBookmarksBar", false);
+    settings?.refresh();
+  }
+}
+
+onBookmarksRevoked(disableBookmarksBar);
+
+if (preferences.showBookmarksBar) {
+  void hasBookmarks().then((granted) => {
+    if (granted) {
+      syncBookmarks();
+    } else {
+      disableBookmarksBar();
+    }
+  });
 }
 
 function updatePinnedSites(sites) {

@@ -139,6 +139,17 @@
         <label for="show-date" data-i18n="showDate">Show date</label>
         <input id="show-date" type="checkbox" role="switch" />
       </div>
+
+      <div class="setting">
+        <label for="clock-position" data-i18n="clockPosition">Position</label>
+        <span class="select-control">
+          <select id="clock-position">
+            <option value="above-search" data-i18n="aboveSearch">Above search</option>
+            <option value="below-search" data-i18n="belowSearch">Below search</option>
+            <option value="below-sites" data-i18n="belowSites">Below shortcuts</option>
+          </select>
+        </span>
+      </div>
     </details>
 
     <details class="settings-section" id="search-settings">
@@ -179,6 +190,21 @@
           Uses site icons already saved in your browser, in the search field and for shortcuts.
           Nothing is downloaded. Turning this on asks for permission to read them.
         </p>
+
+        <div class="setting">
+          <label for="large-site-icons" data-i18n="largeSiteIcons">Sharper shortcut icons</label>
+          <input
+            id="large-site-icons"
+            type="checkbox"
+            role="switch"
+            aria-describedby="large-site-icons-help"
+          />
+        </div>
+
+        <p id="large-site-icons-help" class="setting-help" data-i18n="largeSiteIconsHelp">
+          Asks each shortcut's site for its own large icon. Sites without one keep the icon saved in
+          your browser.
+        </p>
       </div>
 
       <div class="pinned-settings">
@@ -196,14 +222,23 @@
           Up to 8 shortcuts. Hiding them keeps your list.
         </p>
 
-        <div class="setting">
-          <label for="pinned-sites-position" data-i18n="pinnedSitesPosition">Position</label>
-          <span class="select-control">
-            <select id="pinned-sites-position">
-              <option value="search" data-i18n="belowSearch">Below search</option>
-              <option value="clock" data-i18n="belowClock">Below clock and date</option>
-            </select>
-          </span>
+        <div id="bookmarks-bar-setting">
+          <div class="setting">
+            <label for="show-bookmarks-bar" data-i18n="showBookmarksBar">
+              Include bookmarks bar
+            </label>
+            <input
+              id="show-bookmarks-bar"
+              type="checkbox"
+              role="switch"
+              aria-describedby="bookmarks-bar-help"
+            />
+          </div>
+
+          <p id="bookmarks-bar-help" class="setting-help" data-i18n="showBookmarksBarHelp">
+            Adds the sites and folders on your browser's bookmarks bar after your shortcuts. Turning
+            this on asks for permission to read your bookmarks.
+          </p>
         </div>
 
         <fieldset

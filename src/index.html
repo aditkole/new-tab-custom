@@ -65,6 +65,9 @@
   <body>
     <main>
       <section class="start" aria-label="New tab" data-i18n-label="newTab">
+        <!-- The one blurred layer behind the search field and site icons; see frost.js. -->
+        <div id="frost" class="frost" aria-hidden="true"></div>
+
         <div class="helium-logo" role="img" aria-label="Helium">
           <svg viewBox="0 0 256 256" aria-hidden="true">
             <path
@@ -116,7 +119,8 @@
           <p id="date" dir="auto"></p>
         </div>
 
-        <!-- bootstrap.js fills this before the first paint when sites are pinned. -->
+        <!-- bootstrap.js fills this before the first paint when sites are pinned. app.js adds
+             the bookmarks bar's sites when they are turned on. -->
         <nav
           id="pinned-sites"
           class="pinned-sites"

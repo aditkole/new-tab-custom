@@ -9,7 +9,8 @@ that changed it, so a device can tell its own older changes from newer ones. The
 created on the device and identifies nothing else. It has no account, analytics, advertising,
 telemetry, or backend. It does not collect or transmit browsing history.
 
-The extension makes no external network requests. Translations, images, scripts,
+The extension makes no external network requests, unless you turn on sharper shortcut icons
+as described below. Translations, images, scripts,
 and styles ship in the extension; custom fonts must already be installed on your device.
 
 If you choose a **Personal photo**, the extension stores a local copy in your browser profile
@@ -27,6 +28,22 @@ saved. While you type a recognized bang, the extension looks up the destination'
 that local cache, and pinned sites show their icons from it. No icon service or website receives
 a request. Bangs with query-dependent hostnames show no icon. Turning on **Show shortcuts**
 asks for the same permission, and turns service icons on if you grant it.
+
+**Customize → Search & shortcuts → Sharper shortcut icons** is off by default. While it is on, this page asks
+each site among your shortcuts, including bookmarks shown there, for the large icon websites
+publish for phone home screens, at `/apple-touch-icon.png` on that site. This is the one case
+in which the extension contacts a website by itself: the site receives an ordinary image
+request, without a referrer, which can carry that site's own cookies as any request to it from
+your browser can. No icon service or other third party is involved. The browser keeps each icon
+in its cache for as long as the site allows, so opening another new tab usually asks nobody.
+Whether a site had such an icon is kept in memory until the browser closes, so a site without
+one is asked once per browser session. Sites without encryption are never asked.
+
+**Customize → Search & shortcuts → Include bookmarks bar** is off by default. Turning it on asks for the optional
+`bookmarks` permission, together with `favicon` for the bookmarks' icons. While it is on, the
+extension reads your bookmarks bar each time this page opens, and when your bookmarks change,
+to show its sites after your shortcuts. Bookmarks are never copied into the extension's storage,
+synced, changed, or sent anywhere. The choice stays on this device.
 
 The bang catalog ships with the extension. Maintainers update this snapshot manually
 with extension releases. The extension does not download or cache bang catalogs.

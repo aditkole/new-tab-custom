@@ -88,10 +88,23 @@ test("pinned sites are off unless turned on", () => {
   expect(readPreferences({ showPinnedSites: "true" }).showPinnedSites).toBe(false);
 });
 
-test("pinned sites sit below the search field unless moved below the clock", () => {
-  expect(readPreferences(null).pinnedSitesPosition).toBe("search");
-  expect(readPreferences({ pinnedSitesPosition: "clock" }).pinnedSitesPosition).toBe("clock");
-  expect(readPreferences({ pinnedSitesPosition: "footer" }).pinnedSitesPosition).toBe("search");
+test("large site icons are off unless turned on", () => {
+  expect(readPreferences(null).largeSiteIcons).toBe(false);
+  expect(readPreferences({ largeSiteIcons: true }).largeSiteIcons).toBe(true);
+  expect(readPreferences({ largeSiteIcons: 1 }).largeSiteIcons).toBe(false);
+});
+
+test("the bookmarks bar is off unless turned on", () => {
+  expect(readPreferences(null).showBookmarksBar).toBe(false);
+  expect(readPreferences({ showBookmarksBar: true }).showBookmarksBar).toBe(true);
+  expect(readPreferences({ showBookmarksBar: "true" }).showBookmarksBar).toBe(false);
+});
+
+test("the clock sits above the search field unless moved below it", () => {
+  expect(readPreferences(null).clockPosition).toBe("above-search");
+  expect(readPreferences({ clockPosition: "below-search" }).clockPosition).toBe("below-search");
+  expect(readPreferences({ clockPosition: "below-sites" }).clockPosition).toBe("below-sites");
+  expect(readPreferences({ clockPosition: "footer" }).clockPosition).toBe("above-search");
 });
 
 test("keeps a valid dark background style", () => {

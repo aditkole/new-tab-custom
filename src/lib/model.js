@@ -5,8 +5,12 @@ export const PREFERENCES_KEY = "helium-tab";
 export const PINNED_SITES_KEY = "helium-tab-sites";
 export const DEFAULT_PAGE_COLOR = "#dbe4ff";
 export const backdrops = { theme: "theme", shimmer: "shimmer", solid: "solid" };
-// Where the pinned sites row sits: right under the search field, or under the clock and date.
-export const sitePositions = { search: "search", clock: "clock" };
+// Where the clock and date sit: over the search field, under it, or under the pinned sites.
+export const clockPositions = {
+  aboveSearch: "above-search",
+  belowSearch: "below-search",
+  belowSites: "below-sites",
+};
 
 export const fonts = {
   system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -26,7 +30,9 @@ export const defaults = {
   showServiceIcons: false,
   typeToSearch: true,
   showPinnedSites: false,
-  pinnedSitesPosition: sitePositions.search,
+  showBookmarksBar: false,
+  largeSiteIcons: false,
+  clockPosition: clockPositions.aboveSearch,
   uiFont: "system",
   monoFont: "system",
   uiCustomFont: "",
@@ -46,7 +52,7 @@ const componentFonts = ["inherit", "ui", "mono", "custom"];
 const ALLOWED = {
   background: ["blend", "helium"],
   backdrop: Object.values(backdrops),
-  pinnedSitesPosition: Object.values(sitePositions),
+  clockPosition: Object.values(clockPositions),
   theme: ["system", "light", "dark"],
   timeFormat: ["auto", "12h", "24h"],
   uiFont: fontSources,
@@ -98,6 +104,8 @@ export function readPreferences(value) {
     "showServiceIcons",
     "typeToSearch",
     "showPinnedSites",
+    "showBookmarksBar",
+    "largeSiteIcons",
   ]) {
     if (typeof value[key] === "boolean") {
       result[key] = value[key];

@@ -1,6 +1,6 @@
 // Draws pinned sites. bootstrap.js uses this before the first paint, so it stays small and
 // shows letter tiles only; app.js swaps in cached favicons afterwards.
-import { siteHost } from "./model.js";
+import { PINNED_SITES_LIMIT, siteHost } from "./model.js";
 
 // Pastels from Helium's appearance palette. Each light tone has a darker text color of the same
 // hue, and a deep variant of that hue for dark appearances, where the pastel becomes the text.
@@ -68,25 +68,54 @@ export function createSiteIcon(site) {
 }
 
 // Real links, so plain, modified, and middle clicks open them the way the browser does.
-export function renderPinnedSites(container, sites) {
+function createSiteLink(site) {
+  const link = document.createElement("a");
+  const title = document.createElement("span");
+
+  link.className = "pinned-site";
+  link.href = site.url;
+  link.rel = "noreferrer";
+  title.className = "pinned-title";
+  title.textContent = site.title;
+  link.append(createSiteIcon(site), title);
+
+  return link;
+}
+
+// Shows or hides the tiles past the first row. style.css hides them unless the row is expanded,
+// and the row keeps that state when it is drawn again.
+function createMoreButton(container) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "more-sites";
+  button.dataset.i18nLabel = "moreSites";
+  button.setAttribute("aria-label", "Show more");
+  button.setAttribute("aria-expanded", String(container.hasAttribute("data-expanded")));
+
+  button.addEventListener("click", () => {
+    const expanded = container.toggleAttribute("data-expanded");
+
+    button.setAttribute("aria-expanded", String(expanded));
+  });
+
+  return button;
+}
+
+// Draws one tile per item. Pinned sites are links; an item with children is a bookmarks
+// folder, which createFolder turns into its tile and menu.
+export function renderPinnedSites(container, items, createFolder) {
   const list = document.createElement("ul");
 
-  for (const site of sites) {
-    const item = document.createElement("li");
-    const link = document.createElement("a");
-    const title = document.createElement("span");
+  for (const item of items) {
+    const entry = document.createElement("li");
 
-    link.className = "pinned-site";
-    link.href = site.url;
-    link.rel = "noreferrer";
-    title.className = "pinned-title";
-    title.textContent = site.title;
-
-    link.append(createSiteIcon(site), title);
-    item.append(link);
-    list.append(item);
+    entry.append(...(item.children ? createFolder(item) : [createSiteLink(item)]));
+    list.append(entry);
   }
 
-  container.replaceChildren(...(sites.length > 0 ? [list] : []));
-  container.hidden = sites.length === 0;
+  const more = items.length > PINNED_SITES_LIMIT ? [createMoreButton(container)] : [];
+
+  container.replaceChildren(...(items.length > 0 ? [list, ...more] : []));
+  container.hidden = items.length === 0;
 }

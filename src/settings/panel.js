@@ -1,4 +1,5 @@
 import markup from "./panel.html" with { type: "text" };
+import { bookmarksSupported } from "../lib/bookmarks.js";
 import { createTimeFormatter } from "../lib/clock.js";
 import {
   backdrops,
@@ -117,6 +118,10 @@ export function createSettings({
     find("service-icons-setting").hidden = true;
   }
 
+  if (!bookmarksSupported()) {
+    find("bookmarks-bar-setting").hidden = true;
+  }
+
   const byName = Object.entries(languages).sort(([, a], [, b]) => a.localeCompare(b, "en"));
 
   for (const [code, name] of byName) {
@@ -130,16 +135,21 @@ export function createSettings({
     ["time-format", "timeFormat"],
     ["show-seconds", "showSeconds"],
     ["show-date", "showDate"],
+    ["clock-position", "clockPosition"],
     ["type-to-search", "typeToSearch"],
     ["show-pinned-sites", "showPinnedSites"],
-    ["pinned-sites-position", "pinnedSitesPosition"],
     ["show-service-icons", "showServiceIcons"],
+    ["large-site-icons", "largeSiteIcons"],
+    ["show-bookmarks-bar", "showBookmarksBar"],
     ...["ui", "mono", "clock", "date", "search"].map((key) => [`${key}-font`, `${key}Font`]),
   ];
 
   const showsClock = (preferences) => preferences.showClock;
   const showsDate = (preferences) => preferences.showDate;
+  const showsClockOrDate = (preferences) => preferences.showClock || preferences.showDate;
   const showsPinnedSites = (preferences) => preferences.showPinnedSites;
+  const showsSiteIcons = (preferences) =>
+    preferences.showPinnedSites && preferences.showServiceIcons;
 
   const dependencies = [
     ["time-format", showsClock],
@@ -148,7 +158,9 @@ export function createSettings({
     ["clock-custom-font", showsClock],
     ["date-font", showsDate],
     ["date-custom-font", showsDate],
-    ["pinned-sites-position", showsPinnedSites],
+    ["clock-position", showsClockOrDate],
+    ["large-site-icons", showsSiteIcons],
+    ["show-bookmarks-bar", showsPinnedSites],
     ["pinned-site-controls", showsPinnedSites],
   ];
 

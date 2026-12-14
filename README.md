@@ -23,6 +23,10 @@ Disable or remove Helium New Tab on the extensions page to restore your previous
 ## Features
 
 - Automatic light and dark appearance, with manual overrides. The dark background follows Helium's own new tab page, or choose Blended to match the toolbar.
+- The search field and the tiles under site icons share one glass surface. Over Shimmer and
+  personal photos it is frosted, so the background shows through softly; one blurred layer
+  serves all of it, and plain backgrounds use none. Solid colors keep the opaque surface, as
+  do the system's increased-contrast and reduced-transparency settings.
 - In **Customize → Background**, choose **Theme**, **Shimmer**, **Solid color**, or **Personal photo**. Shimmer
   follows your light or dark appearance. Its bands appear immediately; Prism's WebGL
   renderer adds a slow wave at the display's refresh rate when available, with Prism's
@@ -48,12 +52,22 @@ Disable or remove Helium New Tab on the extensions page to restore your previous
 - Up to eight shortcuts (pinned sites) in a row right below the search field, added, renamed,
   reordered, and removed in **Customize**. They are off by default; turn on **Customize →
   Search & shortcuts → Show shortcuts** to show the row. Turning it off again keeps the list.
-  **Position** moves the row below the clock and date instead. Sites are chosen by hand,
+  The clock and date sit above the search field; **Customize → Clock & date → Position** moves
+  them below the field, or below the shortcuts. Sites are chosen by hand,
   never collected from browsing history. They are ordinary links, so Ctrl, Cmd, or a middle
   click opens a background tab and Shift opens a new window. Each shows a colored letter, or
   its cached favicon when service icons are on. Turning shortcuts on asks for the service-icon
-  permission in the same click; declining keeps the letters. The row is drawn with the first
+  permission in the same click; declining keeps the letters. The browser's cache holds icons
+  of 32 pixels at most, which look soft on dense screens; **Sharper shortcut icons** asks each
+  shortcut's site for its own large icon instead, and keeps the cached one where a site has
+  none. That is the only setting that contacts websites, so it is off by default. The row is drawn with the first
   paint and takes no space until a site is pinned.
+- Your bookmarks bar among the shortcuts, because the browser shows its own bar only on its
+  built-in new tab page. Turn on **Customize → Search & shortcuts → Include bookmarks bar**; the
+  browser then asks for the optional `bookmarks` permission. The website links on your bookmarks
+  bar follow your shortcuts, folders open as menus, and the row follows changes to your
+  bookmarks as you make them. Eight sites show in a row; an arrow under it shows the rest.
+  Bookmarklets and browser pages are left out. It is a per-device choice.
 - Keyboard-accessible settings that adapt to small windows and respect reduced motion.
 - Preferences and pinned sites saved in the extension's browser profile and synced across
   devices when the browser syncs extension data. Service icons stay a per-device choice.
