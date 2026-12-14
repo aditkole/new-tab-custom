@@ -276,10 +276,8 @@ h1 {
   min-height: 1.15em;
 }
 
+/* AM or PM is set like the rest of the time and told apart by its color alone. */
 .day-period {
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0;
   color: var(--muted);
 }
 
