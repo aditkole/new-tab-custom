@@ -5,6 +5,8 @@ export const PREFERENCES_KEY = "helium-tab";
 export const PINNED_SITES_KEY = "helium-tab-sites";
 export const DEFAULT_PAGE_COLOR = "#dbe4ff";
 export const backdrops = { theme: "theme", shimmer: "shimmer", solid: "solid" };
+// Where the pinned sites row sits: right under the search field, or under the clock and date.
+export const sitePositions = { search: "search", clock: "clock" };
 
 export const fonts = {
   system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -24,6 +26,7 @@ export const defaults = {
   showServiceIcons: false,
   typeToSearch: true,
   showPinnedSites: false,
+  pinnedSitesPosition: sitePositions.search,
   uiFont: "system",
   monoFont: "system",
   uiCustomFont: "",
@@ -43,6 +46,7 @@ const componentFonts = ["inherit", "ui", "mono", "custom"];
 const ALLOWED = {
   background: ["blend", "helium"],
   backdrop: Object.values(backdrops),
+  pinnedSitesPosition: Object.values(sitePositions),
   theme: ["system", "light", "dark"],
   timeFormat: ["auto", "12h", "24h"],
   uiFont: fontSources,

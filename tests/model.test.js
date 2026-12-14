@@ -88,6 +88,12 @@ test("pinned sites are off unless turned on", () => {
   expect(readPreferences({ showPinnedSites: "true" }).showPinnedSites).toBe(false);
 });
 
+test("pinned sites sit below the search field unless moved below the clock", () => {
+  expect(readPreferences(null).pinnedSitesPosition).toBe("search");
+  expect(readPreferences({ pinnedSitesPosition: "clock" }).pinnedSitesPosition).toBe("clock");
+  expect(readPreferences({ pinnedSitesPosition: "footer" }).pinnedSitesPosition).toBe("search");
+});
+
 test("keeps a valid dark background style", () => {
   expect(readPreferences(null).background).toBe("helium");
   expect(readPreferences({ background: "blend" }).background).toBe("blend");

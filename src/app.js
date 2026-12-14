@@ -249,6 +249,10 @@ $("open-settings").addEventListener("click", async () => {
             return requestServiceIcons().then((granted) => updatePreference(key, granted));
           }
 
+          if (key === "showPinnedSites" && value) {
+            return showPinnedSitesWithIcons();
+          }
+
           updatePreference(key, value);
         },
         onPinnedSitesChange: updatePinnedSites,
@@ -293,6 +297,25 @@ function updatePreference(key, value) {
   }
 
   save(key);
+}
+
+// Pinned sites show site icons, so turning them on asks for the icon permission in the same
+// click. The row appears at once; declining the prompt keeps the letter tiles.
+function showPinnedSitesWithIcons() {
+  updatePreference("showPinnedSites", true);
+
+  if (preferences.showServiceIcons || !serviceIconsSupported()) {
+    return;
+  }
+
+  void requestServiceIcons().then((granted) => {
+    if (!granted) {
+      return;
+    }
+
+    updatePreference("showServiceIcons", true);
+    settings?.refresh();
+  });
 }
 
 // Turn icons off when the permission was removed, such as from the extensions page.

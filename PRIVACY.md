@@ -25,7 +25,8 @@ including Shimmer and solid colors, sync with the other appearance settings.
 `favicon` permission, which lets the extension read site icons your browser has already
 saved. While you type a recognized bang, the extension looks up the destination's icon in
 that local cache, and pinned sites show their icons from it. No icon service or website receives
-a request. Bangs with query-dependent hostnames show no icon.
+a request. Bangs with query-dependent hostnames show no icon. Turning on **Show shortcuts**
+asks for the same permission, and turns service icons on if you grant it.
 
 The bang catalog ships with the extension. Maintainers update this snapshot manually
 with extension releases. The extension does not download or cache bang catalogs.

@@ -827,7 +827,7 @@ async function savePinnedSites(page, sites, preferences = { showPinnedSites: tru
 }
 
 function pinnedLinks(page) {
-  return page.getByRole("navigation", { name: "Pinned sites" }).getByRole("link");
+  return page.getByRole("navigation", { name: "Shortcuts" }).getByRole("link");
 }
 
 test("shows no pinned sites row until a site is pinned", async ({ page }) => {
@@ -856,7 +856,7 @@ test("pinned sites are off by default and keep their list while off", async ({ p
 
   await page.getByRole("button", { name: "Customize" }).click();
   await page.locator("#search-settings > summary").click();
-  const toggle = page.getByRole("switch", { name: "Show pinned sites" });
+  const toggle = page.getByRole("switch", { name: "Show shortcuts" });
 
   await expect(toggle).not.toBeChecked();
   await expect(page.getByLabel("Name for github.com")).toBeDisabled();
@@ -922,9 +922,27 @@ test("pinned sites are on the page from its first paint without shifting it", as
   await expect(pinnedLinks(page).first()).not.toHaveAttribute("title");
 });
 
-test("pinned sites sit below the clock and date, last on the page", async ({ page }) => {
+test("pinned sites sit right below the search field, above the clock and date", async ({
+  page,
+}) => {
   await savePinnedSites(page, [{ url: "https://github.com/", title: "github.com" }]);
   await page.reload();
+
+  const search = await page.locator("#search-form").boundingBox();
+  const row = await page.locator("#pinned-sites").boundingBox();
+  const clock = await page.locator("#clock-block").boundingBox();
+
+  expect(row.y).toBeGreaterThan(search.y + search.height);
+  expect(clock.y).toBeGreaterThan(row.y + row.height);
+});
+
+test("the position setting moves pinned sites below the clock and date", async ({ page }) => {
+  await savePinnedSites(page, [{ url: "https://github.com/", title: "github.com" }]);
+  await page.reload();
+
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+  await page.getByLabel("Position").selectOption("Below clock and date");
 
   const search = await page.locator("#search-form").boundingBox();
   const date = await page.locator("#date").boundingBox();
@@ -932,13 +950,34 @@ test("pinned sites sit below the clock and date, last on the page", async ({ pag
 
   expect(date.y).toBeGreaterThan(search.y + search.height);
   expect(row.y).toBeGreaterThan(date.y + date.height);
+
+  // The choice is applied before the first paint of the next page.
+  await page.reload();
+
+  const reloadedDate = await page.locator("#date").boundingBox();
+  const reloadedRow = await page.locator("#pinned-sites").boundingBox();
+
+  expect(reloadedRow.y).toBeGreaterThan(reloadedDate.y + reloadedDate.height);
+});
+
+test("the position setting is unavailable while pinned sites are off", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+
+  await expect(page.getByLabel("Position")).toBeDisabled();
+
+  await page.getByRole("switch", { name: "Show shortcuts" }).check();
+
+  await expect(page.getByLabel("Position")).toBeEnabled();
+  await expect(page.getByLabel("Position")).toHaveValue("search");
 });
 
 test("adds, renames, reorders, and removes pinned sites in Customize", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Customize" }).click();
   await page.locator("#search-settings > summary").click();
-  await page.getByRole("switch", { name: "Show pinned sites" }).check();
+  await page.getByRole("switch", { name: "Show shortcuts" }).check();
   const address = page.getByLabel("Site address");
   const add = page.getByRole("button", { name: "Add site" });
 
@@ -960,7 +999,7 @@ test("adds, renames, reorders, and removes pinned sites in Customize", async ({ 
   await address.fill("https://github.com");
   await address.press("Enter");
 
-  await expect(page.getByText("This site is already pinned.")).toBeVisible();
+  await expect(page.getByText("This site is already a shortcut.")).toBeVisible();
 
   await address.fill("example.com");
   await page.getByLabel("Name (optional)").fill("Example");
@@ -1016,7 +1055,7 @@ test("pinned sites persist and follow changes from another tab", async ({ contex
   // The switch reaches the other tab too, as other preferences do.
   await first.getByRole("button", { name: "Customize" }).click();
   await first.locator("#search-settings > summary").click();
-  await first.getByRole("switch", { name: "Show pinned sites" }).check();
+  await first.getByRole("switch", { name: "Show shortcuts" }).check();
   await first.getByLabel("Site address").fill("example.com");
   await first.getByLabel("Site address").press("Enter");
 
@@ -1153,7 +1192,9 @@ test("adding stops at eight pinned sites", async ({ page }) => {
   await expect(pinnedLinks(page)).toHaveCount(8);
   await expect(page.getByRole("button", { name: "Add site" })).toBeDisabled();
   await expect(page.getByLabel("Site address")).toBeDisabled();
-  await expect(page.getByText("8 sites is the limit. Remove one to add another.")).toBeVisible();
+  await expect(
+    page.getByText("8 shortcuts is the limit. Remove one to add another."),
+  ).toBeVisible();
   await expect(page.getByLabel("Name for h.example.com")).toBeFocused();
 
   await page.getByRole("button", { name: "Remove a.example.com" }).click();
@@ -1167,7 +1208,7 @@ test("adding and renaming stop when the list would be too large to sync", async 
     url: `https://${letter}.example.com/${"a".repeat(1900)}`,
     title: `${letter}.example.com`,
   }));
-  const tooLarge = "Your pinned sites would be too large to sync. Use a shorter address or name.";
+  const tooLarge = "Your shortcuts would be too large to sync. Use a shorter address or name.";
 
   await savePinnedSites(page, sites);
   await page.reload();

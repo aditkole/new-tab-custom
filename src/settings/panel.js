@@ -132,6 +132,7 @@ export function createSettings({
     ["show-date", "showDate"],
     ["type-to-search", "typeToSearch"],
     ["show-pinned-sites", "showPinnedSites"],
+    ["pinned-sites-position", "pinnedSitesPosition"],
     ["show-service-icons", "showServiceIcons"],
     ...["ui", "mono", "clock", "date", "search"].map((key) => [`${key}-font`, `${key}Font`]),
   ];
@@ -147,6 +148,7 @@ export function createSettings({
     ["clock-custom-font", showsClock],
     ["date-font", showsDate],
     ["date-custom-font", showsDate],
+    ["pinned-sites-position", showsPinnedSites],
     ["pinned-site-controls", showsPinnedSites],
   ];
 

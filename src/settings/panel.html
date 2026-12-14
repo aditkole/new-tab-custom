@@ -176,14 +176,14 @@
         </div>
 
         <p id="service-icons-help" class="setting-help" data-i18n="serviceIconsHelp">
-          Uses site icons already saved in your browser, in the search field and for pinned sites.
+          Uses site icons already saved in your browser, in the search field and for shortcuts.
           Nothing is downloaded. Turning this on asks for permission to read them.
         </p>
       </div>
 
       <div class="pinned-settings">
         <div class="setting">
-          <label for="show-pinned-sites" data-i18n="showPinnedSites">Show pinned sites</label>
+          <label for="show-pinned-sites" data-i18n="showPinnedSites">Show shortcuts</label>
           <input
             id="show-pinned-sites"
             type="checkbox"
@@ -193,13 +193,23 @@
         </div>
 
         <p id="show-pinned-sites-help" class="setting-help" data-i18n="showPinnedSitesHelp">
-          Up to 8 shortcuts below the clock and date. Hiding them keeps your list.
+          Up to 8 shortcuts. Hiding them keeps your list.
         </p>
+
+        <div class="setting">
+          <label for="pinned-sites-position" data-i18n="pinnedSitesPosition">Position</label>
+          <span class="select-control">
+            <select id="pinned-sites-position">
+              <option value="search" data-i18n="belowSearch">Below search</option>
+              <option value="clock" data-i18n="belowClock">Below clock and date</option>
+            </select>
+          </span>
+        </div>
 
         <fieldset
           id="pinned-site-controls"
           class="pinned-site-controls"
-          aria-label="Pinned sites"
+          aria-label="Shortcuts"
           data-i18n-label="pinnedSites"
         >
           <ol id="pinned-site-list" class="pinned-site-list"></ol>

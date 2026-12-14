@@ -237,7 +237,10 @@ main {
   min-width: 0;
 }
 
+/* A column, so the clock can move below the pinned sites without changing the markup. */
 .start {
+  display: flex;
+  flex-direction: column;
   width: min(100%, 640px);
   text-align: center;
 }
@@ -461,6 +464,11 @@ h1 {
    the clock is below search. Narrow windows wrap it into two. */
 .pinned-sites {
   margin-top: 36px;
+}
+
+/* Pinned sites sit right under the search field; the clock and date follow them. */
+:root[data-pinned-sites-position="search"] .clock-block {
+  order: 1;
 }
 
 /* The row adds about 100px, so start the page half of that higher to keep it balanced. */
