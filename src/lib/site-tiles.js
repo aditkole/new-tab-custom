@@ -67,6 +67,36 @@ export function createSiteIcon(site) {
   return icon;
 }
 
+// Takes a site off the page; app.js listens for its click. style.css shows it while its tile is
+// hovered or it has keyboard focus.
+export function createRemoveButton(site) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "remove-site";
+  button.dataset.i18nLabel = "removeSite";
+  button.dataset.site = site.title;
+  button.setAttribute("aria-label", `Remove ${site.title}`);
+
+  return button;
+}
+
+// The plus after the last site, which adds one; app.js listens for its click.
+export function createAddButton(className, iconClassName) {
+  const button = document.createElement("button");
+  const icon = document.createElement("span");
+
+  button.type = "button";
+  button.className = `${className} add-site`;
+  button.dataset.i18nLabel = "addShortcut";
+  button.setAttribute("aria-label", "Add shortcut");
+  icon.className = `${iconClassName} is-add`;
+  icon.setAttribute("aria-hidden", "true");
+  button.append(icon);
+
+  return button;
+}
+
 // Real links, so plain, modified, and middle clicks open them the way the browser does.
 function createSiteLink(site) {
   const link = document.createElement("a");
@@ -102,20 +132,46 @@ function createMoreButton(container) {
   return button;
 }
 
+// A site's tile and the button that removes it. A site from the browser's bookmarks carries its
+// bookmark's id, so removing it can delete the bookmark.
+function createSiteEntry(site) {
+  const entry = document.createElement("li");
+
+  if (site.id) {
+    entry.dataset.bookmark = site.id;
+  }
+
+  entry.append(createSiteLink(site), createRemoveButton(site));
+
+  return entry;
+}
+
 // Draws one tile per item. Pinned sites are links; an item with children is a bookmarks
-// folder, which createFolder turns into its tile and menu.
-export function renderPinnedSites(container, items, createFolder) {
+// folder, which createFolder turns into its tile and menu. With canAdd a plus follows the last
+// item, as one more tile: past the first row it waits behind the arrow like any other.
+export function renderPinnedSites(container, items, createFolder, canAdd = false) {
   const list = document.createElement("ul");
 
   for (const item of items) {
-    const entry = document.createElement("li");
+    const entry = item.children ? document.createElement("li") : createSiteEntry(item);
 
-    entry.append(...(item.children ? createFolder(item) : [createSiteLink(item)]));
+    if (item.children) {
+      entry.append(...createFolder(item));
+    }
+
     list.append(entry);
   }
 
-  const more = items.length > PINNED_SITES_LIMIT ? [createMoreButton(container)] : [];
+  if (canAdd) {
+    const entry = document.createElement("li");
 
-  container.replaceChildren(...(items.length > 0 ? [list, ...more] : []));
-  container.hidden = items.length === 0;
+    entry.append(createAddButton("add-tile", "site-icon has-favicon"));
+    list.append(entry);
+  }
+
+  const tiles = list.childElementCount;
+  const more = tiles > PINNED_SITES_LIMIT ? [createMoreButton(container)] : [];
+
+  container.replaceChildren(...(tiles > 0 ? [list, ...more] : []));
+  container.hidden = tiles === 0;
 }

@@ -43,7 +43,17 @@ one is asked once per browser session. Sites without encryption are never asked.
 `bookmarks` permission, together with `favicon` for the bookmarks' icons. While it is on, the
 extension reads your bookmarks bar each time this page opens, and when your bookmarks change,
 to show its sites after your shortcuts. Bookmarks are never copied into the extension's storage,
-synced, changed, or sent anywhere. The choice stays on this device.
+synced, or sent anywhere. The choice stays on this device.
+
+The same permission lets the page change bookmarks, which it does only when you ask: the plus
+after your shortcuts saves the address you type as a bookmark on the bookmarks bar, a
+shortcut's remove button deletes the bookmark it shows, and **Undo** saves that bookmark
+again. Nothing else adds, edits, moves, or deletes a bookmark.
+
+The apps menu's links to Google's apps are part of the extension and contact nothing until
+you click one. If you pick a **Bookmarks folder** in the menu, the extension reads your
+bookmarks each time the menu opens to list that folder's sites, and the menu's plus and
+remove buttons change that folder the same way. Which folder you picked stays on this device.
 
 **Customize → Search & shortcuts → Search suggestions** is off by default. An extension cannot
 see which search engine the browser uses, so you choose one under **Suggestions from**. Turning

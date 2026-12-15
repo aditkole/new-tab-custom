@@ -88,5 +88,16 @@
   "photoLocal": "Tik šiame įrenginyje. Nuotrauka uždengia pasirinktą foną.",
   "clockAndDate": "Laikrodis ir data",
   "searchShortcuts": "Paieška ir nuorodos",
-  "fonts": "Šriftai"
+  "fonts": "Šriftai",
+  "apps": "Programos",
+  "appsFolder": "Žymių aplankas",
+  "none": "Nėra",
+  "showApps": "Programų meniu",
+  "showAppsHelp": "„Google“ programų meniu puslapio kampe. Kai žymės įtrauktos, jame taip pat gali būti rodomas žymių aplankas, kurį pasirenkate meniu.",
+  "addShortcut": "Pridėti svetainę",
+  "savedAsBookmark": "Taip pat išsaugoma kaip naršyklės žymė.",
+  "cancel": "Atšaukti",
+  "siteRemoved": "{site} pašalinta",
+  "undo": "Anuliuoti",
+  "bookmarkError": "Nepavyko pakeisti žymių."
 }

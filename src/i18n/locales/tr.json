@@ -88,5 +88,16 @@
   "photoLocal": "Yalnızca bu cihazda. Fotoğraf seçilen arka planı kaplar.",
   "clockAndDate": "Saat ve tarih",
   "searchShortcuts": "Arama ve kısayollar",
-  "fonts": "Yazı tipleri"
+  "fonts": "Yazı tipleri",
+  "apps": "Uygulamalar",
+  "appsFolder": "Yer işareti klasörü",
+  "none": "Yok",
+  "showApps": "Uygulamalar menüsü",
+  "showAppsHelp": "Sayfanın köşesinde Google uygulamalarının menüsü. Yer işaretleri dahil edildiğinde, menüde seçtiğiniz bir yer işareti klasörünü de gösterebilir.",
+  "addShortcut": "Site ekle",
+  "savedAsBookmark": "Tarayıcınıza yer işareti olarak da kaydedilir.",
+  "cancel": "İptal",
+  "siteRemoved": "{site} kaldırıldı",
+  "undo": "Geri al",
+  "bookmarkError": "Yer işaretleri değiştirilemedi."
 }

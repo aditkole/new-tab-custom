@@ -1,18 +1,26 @@
 import { createTranslator, languages, resolveLanguage } from "./i18n/index.js";
+import { createApps } from "./lib/apps.js";
 import {
+  addBookmark,
   createBookmarks,
+  folderSites,
   hasBookmarks,
   onBookmarksRevoked,
+  readBookmarks,
+  removeBookmark,
   requestBookmarks,
 } from "./lib/bookmarks.js";
 import { createClock } from "./lib/clock.js";
+import { createLogoSpin } from "./lib/logo-spin.js";
 import {
   backdrops,
+  canAddSite,
   PINNED_SITES_KEY,
   PREFERENCES_KEY,
   readPinnedSites,
   readPreferences,
 } from "./lib/model.js";
+import { addPinnedSite, newSite, removePinnedSite, restorePinnedSite } from "./lib/pinned-sites.js";
 import { createSearchForm } from "./lib/search-form.js";
 import {
   hasServiceIcons,
@@ -21,6 +29,7 @@ import {
   serviceIconsSupported,
 } from "./lib/service-icons.js";
 import { createFrost } from "./lib/frost.js";
+import { createSiteDialog } from "./lib/site-dialog.js";
 import { showSiteFavicons } from "./lib/site-favicons.js";
 import { engineOrigin } from "./lib/suggestion-engines.js";
 import {
@@ -167,13 +176,36 @@ let siteChanges = 0;
 let activeLocale;
 let toastTimer;
 
-function notify(message) {
-  $("status").textContent = message;
+// How long a message stays, and how long one that offers to undo something does.
+const TOAST_TIME = 3500;
+const UNDO_TIME = 7000;
+
+// Shows a short message. With an action, a button beside it runs the action once.
+function notify(message, action) {
+  const status = $("status");
+
+  status.textContent = message;
+
+  if (action) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "toast-action";
+    button.textContent = action.label;
+    button.addEventListener("click", () => {
+      status.textContent = "";
+      action.run();
+    });
+    status.append(button);
+  }
 
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    $("status").textContent = "";
-  }, 3500);
+  toastTimer = setTimeout(
+    () => {
+      status.textContent = "";
+    },
+    action ? UNDO_TIME : TOAST_TIME,
+  );
 }
 
 function saveLocal(key = PREFERENCES_KEY, value = preferences) {
@@ -219,6 +251,8 @@ function applyPreferences(updateAppearance = true) {
 
 // The preferences that change what the pinned sites row shows.
 const ROW_KEYS = ["showServiceIcons", "largeSiteIcons", "showPinnedSites", "showBookmarksBar"];
+
+createLogoSpin(document.querySelector(".helium-logo"));
 
 let settings;
 let settingsLoading = false;
@@ -520,15 +554,17 @@ function rowItems() {
 
 function renderSites() {
   const row = $("pinned-sites");
-  const tiles = [...row.querySelectorAll(".pinned-site")];
-  const focused = tiles.indexOf(document.activeElement);
+  const entries = [...row.querySelectorAll(":scope > ul > li")];
+  const focused = entries.findIndex((entry) => entry.contains(document.activeElement));
+  const canAdd = preferences.showPinnedSites && canAddSite(preferences, pinned.sites);
 
-  renderPinnedSites(row, rowItems(), bookmarks.createFolder);
+  renderPinnedSites(row, rowItems(), bookmarks.createFolder, canAdd);
   translator.apply(row);
 
-  // Keep keyboard focus in the row when another tab or device changes it.
+  // Keep keyboard focus in the row when it is drawn again: after a site is removed here, or
+  // when another tab or device changes it.
   if (focused !== -1) {
-    const next = row.querySelectorAll(".pinned-site");
+    const next = row.querySelectorAll(".pinned-site, .add-tile");
     next[Math.min(focused, next.length - 1)]?.focus();
   }
 
@@ -571,6 +607,131 @@ if (preferences.showBookmarksBar) {
     }
   });
 }
+
+// Adding and removing shortcuts on the page itself. While the bookmarks bar is shown, a new
+// shortcut is a bookmark on that bar, so the browser has it too, and removing a shortcut that
+// is a bookmark deletes the bookmark. Otherwise shortcuts are the pinned sites kept in settings.
+const siteDialog = createSiteDialog($("add-site"), translator);
+
+// Resolves to nothing once the shortcut is added, or to the reason it was not.
+async function addShortcut(address, title) {
+  if (!preferences.showBookmarksBar) {
+    const result = addPinnedSite(pinned.sites, address, title);
+
+    if (!result.error) {
+      updatePinnedSites(result.sites);
+      settings?.refresh();
+    }
+
+    return result.error;
+  }
+
+  const shownUrls = rowItems().flatMap((item) => (item.url ? [item.url] : []));
+  const added = newSite(address, title, shownUrls);
+
+  if (added.error) {
+    return added.error;
+  }
+
+  const barId = bookmarks.barId();
+  const bookmark = barId ? await addBookmark(barId, added.site) : null;
+
+  return bookmark ? undefined : "bookmark";
+}
+
+// The same for the folder listed in the apps menu.
+async function addToFolder(folderId, address, title) {
+  const folder = folderSites(await readBookmarks(), folderId);
+  const shownUrls = folder?.sites.map((site) => site.url) ?? [];
+  const added = newSite(address, title, shownUrls);
+
+  if (added.error) {
+    return added.error;
+  }
+
+  const bookmark = folder ? await addBookmark(folderId, added.site) : null;
+
+  return bookmark ? undefined : "bookmark";
+}
+
+function notifyRemoved(title, undo) {
+  notify(translator.text("siteRemoved").replace("{site}", title), {
+    label: translator.text("undo"),
+    run: undo,
+  });
+}
+
+async function removeBookmarked(id, title) {
+  const removed = await removeBookmark(id);
+
+  if (!removed) {
+    notify(translator.text("bookmarkError"));
+
+    return;
+  }
+
+  apps.refresh();
+  notifyRemoved(title, async () => {
+    await addBookmark(removed.parentId, removed, removed.index);
+    apps.refresh();
+  });
+}
+
+function removePinned(url) {
+  const index = pinned.sites.findIndex((site) => site.url === url);
+  const site = pinned.sites[index];
+
+  if (!site) {
+    return;
+  }
+
+  updatePinnedSites(removePinnedSite(pinned.sites, index));
+  settings?.refresh();
+  notifyRemoved(site.title, () => {
+    updatePinnedSites(restorePinnedSite(pinned.sites, site, index));
+    settings?.refresh();
+  });
+}
+
+// Removes the site of one tile: its bookmark when it came from the browser's bookmarks, and the
+// pinned site otherwise.
+function removeShortcut(entry) {
+  if (entry.dataset.bookmark) {
+    const title = entry.querySelector(".pinned-title, .app-title").textContent;
+
+    void removeBookmarked(entry.dataset.bookmark, title);
+  } else {
+    removePinned(entry.querySelector("a").href);
+  }
+}
+
+$("pinned-sites").addEventListener("click", (event) => {
+  const remove = event.target.closest(".remove-site");
+
+  if (event.target.closest(".add-site")) {
+    void siteDialog.open({ add: addShortcut, savesBookmark: preferences.showBookmarksBar });
+  } else if (remove) {
+    removeShortcut(remove.closest("li"));
+  }
+});
+
+const apps = createApps({
+  menu: $("apps-menu"),
+  getFolder: () => preferences.appsFolder,
+  onFolderChange: (folder) => updatePreference("appsFolder", folder),
+  showsIcons: showsSiteFavicons,
+  translate: (root) => translator.apply(root),
+  onRemove: removeShortcut,
+
+  // Opening the dialog closes the menu, so it opens again to show what was added.
+  async onAdd(folder) {
+    await siteDialog.open({
+      add: (address, title) => addToFolder(folder, address, title),
+      savesBookmark: true,
+    });
+    apps.open();
+  },
+});
 
 function updatePinnedSites(sites) {
   pinned = { ...pinned, sites };

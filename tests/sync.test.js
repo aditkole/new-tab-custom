@@ -38,6 +38,7 @@ test("device-only keys stay local when merging synced preferences", () => {
       showBookmarksBar: false,
       showSuggestions: false,
       suggestionEngine: "google",
+      appsFolder: "7",
     },
     {
       theme: "light",
@@ -45,6 +46,7 @@ test("device-only keys stay local when merging synced preferences", () => {
       showBookmarksBar: true,
       showSuggestions: true,
       suggestionEngine: "kagi",
+      appsFolder: "1432",
     },
   );
 
@@ -54,6 +56,7 @@ test("device-only keys stay local when merging synced preferences", () => {
     showBookmarksBar: true,
     showSuggestions: true,
     suggestionEngine: "kagi",
+    appsFolder: "1432",
   });
   expect(mergeSynced(undefined, {})).toBeUndefined();
   expect(mergeSynced("bad", {})).toBeUndefined();

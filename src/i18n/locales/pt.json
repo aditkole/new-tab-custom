@@ -88,5 +88,16 @@
   "photoLocal": "Apenas neste dispositivo. A foto cobre o fundo escolhido.",
   "clockAndDate": "Relógio e data",
   "searchShortcuts": "Pesquisa e atalhos",
-  "fonts": "Fontes"
+  "fonts": "Fontes",
+  "apps": "Aplicações",
+  "appsFolder": "Pasta de marcadores",
+  "none": "Nenhuma",
+  "showApps": "Menu de aplicações",
+  "showAppsHelp": "Um menu com as aplicações Google no canto da página. Com os marcadores incluídos, também pode mostrar uma pasta de marcadores que escolhe no menu.",
+  "addShortcut": "Adicionar site",
+  "savedAsBookmark": "Também é guardado como marcador no navegador.",
+  "cancel": "Cancelar",
+  "siteRemoved": "{site} removido",
+  "undo": "Anular",
+  "bookmarkError": "Não foi possível alterar os marcadores."
 }

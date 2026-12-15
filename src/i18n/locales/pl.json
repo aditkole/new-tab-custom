@@ -88,5 +88,16 @@
   "photoLocal": "Tylko na tym urządzeniu. Zdjęcie zasłania wybrane tło.",
   "clockAndDate": "Zegar i data",
   "searchShortcuts": "Wyszukiwanie i skróty",
-  "fonts": "Czcionki"
+  "fonts": "Czcionki",
+  "apps": "Aplikacje",
+  "appsFolder": "Folder zakładek",
+  "none": "Brak",
+  "showApps": "Menu aplikacji",
+  "showAppsHelp": "Menu aplikacji Google w rogu strony. Gdy zakładki są uwzględnione, może też pokazywać folder zakładek wybrany w menu.",
+  "addShortcut": "Dodaj witrynę",
+  "savedAsBookmark": "Zapisywane także jako zakładka w przeglądarce.",
+  "cancel": "Anuluj",
+  "siteRemoved": "Usunięto {site}",
+  "undo": "Cofnij",
+  "bookmarkError": "Nie udało się zmienić zakładek."
 }

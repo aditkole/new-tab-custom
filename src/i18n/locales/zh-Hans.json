@@ -88,5 +88,16 @@
   "photoLocal": "仅保存在此设备上。照片会覆盖所选背景。",
   "clockAndDate": "时钟和日期",
   "searchShortcuts": "搜索和快捷方式",
-  "fonts": "字体"
+  "fonts": "字体",
+  "apps": "应用",
+  "appsFolder": "书签文件夹",
+  "none": "无",
+  "showApps": "应用菜单",
+  "showAppsHelp": "页面角落的 Google 应用菜单。包含书签后，还可以显示你在菜单中选择的书签文件夹。",
+  "addShortcut": "添加网站",
+  "savedAsBookmark": "同时保存为浏览器书签。",
+  "cancel": "取消",
+  "siteRemoved": "已移除 {site}",
+  "undo": "撤销",
+  "bookmarkError": "无法更改书签。"
 }

@@ -88,5 +88,16 @@
   "photoLocal": "Vetëm në këtë pajisje. Fotoja mbulon sfondin e zgjedhur.",
   "clockAndDate": "Ora dhe data",
   "searchShortcuts": "Kërkimi dhe shkurtoret",
-  "fonts": "Fontet"
+  "fonts": "Fontet",
+  "apps": "Aplikacione",
+  "appsFolder": "Dosje faqerojtësish",
+  "none": "Asnjë",
+  "showApps": "Menyja e aplikacioneve",
+  "showAppsHelp": "Një menu me aplikacionet e Google në cep të faqes. Kur faqerojtësit janë të përfshirë, mund të shfaqë edhe një dosje faqerojtësish që e zgjidhni në menu.",
+  "addShortcut": "Shto sajt",
+  "savedAsBookmark": "Ruhet edhe si faqerojtës në shfletues.",
+  "cancel": "Anulo",
+  "siteRemoved": "{site} u hoq",
+  "undo": "Zhbëj",
+  "bookmarkError": "Faqerojtësit nuk mund të ndryshoheshin."
 }

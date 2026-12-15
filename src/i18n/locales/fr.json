@@ -88,5 +88,16 @@
   "photoLocal": "Sur cet appareil uniquement. La photo recouvre l’arrière-plan choisi.",
   "clockAndDate": "Horloge et date",
   "searchShortcuts": "Recherche et raccourcis",
-  "fonts": "Polices"
+  "fonts": "Polices",
+  "apps": "Applications",
+  "appsFolder": "Dossier de favoris",
+  "none": "Aucun",
+  "showApps": "Menu des applications",
+  "showAppsHelp": "Un menu des applications Google dans le coin de la page. Avec les favoris inclus, il peut aussi afficher un dossier de favoris que vous choisissez dans le menu.",
+  "addShortcut": "Ajouter le site",
+  "savedAsBookmark": "Également enregistré comme favori dans le navigateur.",
+  "cancel": "Annuler",
+  "siteRemoved": "{site} retiré",
+  "undo": "Rétablir",
+  "bookmarkError": "Impossible de modifier les favoris."
 }

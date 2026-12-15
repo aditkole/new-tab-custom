@@ -88,5 +88,16 @@
   "photoLocal": "Aðeins á þessu tæki. Myndin hylur valinn bakgrunn.",
   "clockAndDate": "Klukka og dagsetning",
   "searchShortcuts": "Leit og flýtileiðir",
-  "fonts": "Leturgerðir"
+  "fonts": "Leturgerðir",
+  "apps": "Forrit",
+  "appsFolder": "Bókamerkjamappa",
+  "none": "Engin",
+  "showApps": "Forritavalmynd",
+  "showAppsHelp": "Valmynd með Google-forritum í horni síðunnar. Þegar bókamerki eru höfð með getur hún einnig sýnt bókamerkjamöppu sem þú velur í valmyndinni.",
+  "addShortcut": "Bæta við síðu",
+  "savedAsBookmark": "Einnig vistað sem bókamerki í vafranum.",
+  "cancel": "Hætta við",
+  "siteRemoved": "{site} fjarlægt",
+  "undo": "Afturkalla",
+  "bookmarkError": "Ekki tókst að breyta bókamerkjunum."
 }

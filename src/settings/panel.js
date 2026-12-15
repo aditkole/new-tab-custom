@@ -14,6 +14,7 @@ import {
   movePinnedSite,
   removePinnedSite,
   renamePinnedSite,
+  SITE_ERRORS,
 } from "../lib/pinned-sites.js";
 import { serviceIconsSupported } from "../lib/service-icons.js";
 import { showSiteFavicons } from "../lib/site-favicons.js";
@@ -26,14 +27,6 @@ import {
   saveWallpaper,
   setWallpaperActive,
 } from "./wallpaper.js";
-
-// Messages for the reasons addPinnedSite and renamePinnedSite give.
-const SITE_ERRORS = {
-  address: "siteAddressError",
-  duplicate: "siteDuplicateError",
-  full: "pinnedSitesFull",
-  size: "siteSizeError",
-};
 
 const SITE_MOVES = { up: -1, down: 1 };
 
@@ -154,6 +147,7 @@ export function createSettings({
     ["show-service-icons", "showServiceIcons"],
     ["large-site-icons", "largeSiteIcons"],
     ["show-bookmarks-bar", "showBookmarksBar"],
+    ["show-apps", "showApps"],
     ...["ui", "mono", "clock", "date", "search"].map((key) => [`${key}-font`, `${key}Font`]),
   ];
 

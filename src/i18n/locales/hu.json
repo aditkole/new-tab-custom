@@ -88,5 +88,16 @@
   "photoLocal": "Csak ezen az eszközön. A fénykép eltakarja a választott hátteret.",
   "clockAndDate": "Óra és dátum",
   "searchShortcuts": "Keresés és parancsikonok",
-  "fonts": "Betűtípusok"
+  "fonts": "Betűtípusok",
+  "apps": "Alkalmazások",
+  "appsFolder": "Könyvjelzőmappa",
+  "none": "Nincs",
+  "showApps": "Alkalmazások menü",
+  "showAppsHelp": "A Google alkalmazásainak menüje az oldal sarkában. Ha a könyvjelzők be vannak kapcsolva, egy könyvjelzőmappát is megjeleníthet, amelyet a menüben választhat ki.",
+  "addShortcut": "Webhely hozzáadása",
+  "savedAsBookmark": "A böngészőben könyvjelzőként is mentésre kerül.",
+  "cancel": "Mégse",
+  "siteRemoved": "{site} eltávolítva",
+  "undo": "Visszavonás",
+  "bookmarkError": "A könyvjelzőket nem sikerült módosítani."
 }

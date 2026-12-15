@@ -88,5 +88,16 @@
   "photoLocal": "このデバイスのみ。写真は選択した背景の上に表示されます。",
   "clockAndDate": "時計と日付",
   "searchShortcuts": "検索とショートカット",
-  "fonts": "フォント"
+  "fonts": "フォント",
+  "apps": "アプリ",
+  "appsFolder": "ブックマークフォルダ",
+  "none": "なし",
+  "showApps": "アプリメニュー",
+  "showAppsHelp": "ページの隅に Google アプリのメニューを表示します。ブックマークを含めている場合は、メニューで選んだブックマークフォルダも表示できます。",
+  "addShortcut": "サイトを追加",
+  "savedAsBookmark": "ブラウザのブックマークにも保存されます。",
+  "cancel": "キャンセル",
+  "siteRemoved": "{site} を削除しました",
+  "undo": "元に戻す",
+  "bookmarkError": "ブックマークを変更できませんでした。"
 }

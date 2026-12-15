@@ -88,5 +88,16 @@
   "photoLocal": "Doar pe acest dispozitiv. Fotografia acoperă fundalul ales.",
   "clockAndDate": "Ceas și dată",
   "searchShortcuts": "Căutare și comenzi rapide",
-  "fonts": "Fonturi"
+  "fonts": "Fonturi",
+  "apps": "Aplicații",
+  "appsFolder": "Dosar de marcaje",
+  "none": "Niciunul",
+  "showApps": "Meniu de aplicații",
+  "showAppsHelp": "Un meniu cu aplicațiile Google în colțul paginii. Cu marcajele incluse, poate afișa și un dosar de marcaje pe care îl alegi în meniu.",
+  "addShortcut": "Adaugă site",
+  "savedAsBookmark": "Se salvează și ca marcaj în browser.",
+  "cancel": "Anulează",
+  "siteRemoved": "{site} a fost eliminat",
+  "undo": "Restabilește",
+  "bookmarkError": "Marcajele nu au putut fi modificate."
 }

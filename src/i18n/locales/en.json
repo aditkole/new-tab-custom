@@ -88,5 +88,16 @@
   "photoLocal": "Only on this device. A photo covers the background you chose.",
   "clockAndDate": "Clock & date",
   "searchShortcuts": "Search & shortcuts",
-  "fonts": "Fonts"
+  "fonts": "Fonts",
+  "apps": "Apps",
+  "appsFolder": "Bookmarks folder",
+  "none": "None",
+  "showApps": "Apps menu",
+  "showAppsHelp": "A menu of Google apps in the corner of the page. With bookmarks included, it can also list a bookmarks folder that you pick in the menu.",
+  "addShortcut": "Add shortcut",
+  "savedAsBookmark": "Also saved as a bookmark in your browser.",
+  "cancel": "Cancel",
+  "siteRemoved": "{site} removed",
+  "undo": "Undo",
+  "bookmarkError": "Your bookmarks could not be changed."
 }

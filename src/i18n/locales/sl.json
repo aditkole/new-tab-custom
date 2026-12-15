@@ -88,5 +88,16 @@
   "photoLocal": "Samo v tej napravi. Fotografija prekrije izbrano ozadje.",
   "clockAndDate": "Ura in datum",
   "searchShortcuts": "Iskanje in bližnjice",
-  "fonts": "Pisave"
+  "fonts": "Pisave",
+  "apps": "Aplikacije",
+  "appsFolder": "Mapa z zaznamki",
+  "none": "Brez",
+  "showApps": "Meni aplikacij",
+  "showAppsHelp": "Meni z Googlovimi aplikacijami v kotu strani. Ko so zaznamki vključeni, lahko prikaže tudi mapo z zaznamki, ki jo izberete v meniju.",
+  "addShortcut": "Dodaj spletno mesto",
+  "savedAsBookmark": "Shrani se tudi kot zaznamek v brskalniku.",
+  "cancel": "Prekliči",
+  "siteRemoved": "{site} odstranjeno",
+  "undo": "Razveljavi",
+  "bookmarkError": "Zaznamkov ni bilo mogoče spremeniti."
 }

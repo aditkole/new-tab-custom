@@ -88,5 +88,16 @@
   "photoLocal": "Pouze na tomto zařízení. Fotka překryje zvolené pozadí.",
   "clockAndDate": "Hodiny a datum",
   "searchShortcuts": "Vyhledávání a zkratky",
-  "fonts": "Písma"
+  "fonts": "Písma",
+  "apps": "Aplikace",
+  "appsFolder": "Složka záložek",
+  "none": "Žádná",
+  "showApps": "Nabídka aplikací",
+  "showAppsHelp": "Nabídka aplikací Google v rohu stránky. Se zahrnutými záložkami může zobrazit i složku záložek, kterou si v nabídce vyberete.",
+  "addShortcut": "Přidat web",
+  "savedAsBookmark": "Uloží se také jako záložka v prohlížeči.",
+  "cancel": "Zrušit",
+  "siteRemoved": "{site} odebráno",
+  "undo": "Zpět",
+  "bookmarkError": "Záložky se nepodařilo změnit."
 }

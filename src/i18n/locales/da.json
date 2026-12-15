@@ -88,5 +88,16 @@
   "photoLocal": "Kun på denne enhed. Fotoet dækker den valgte baggrund.",
   "clockAndDate": "Ur og dato",
   "searchShortcuts": "Søgning og genveje",
-  "fonts": "Skrifttyper"
+  "fonts": "Skrifttyper",
+  "apps": "Apps",
+  "appsFolder": "Bogmærkemappe",
+  "none": "Ingen",
+  "showApps": "Appmenu",
+  "showAppsHelp": "En menu med Googles apps i hjørnet af siden. Når bogmærker er medtaget, kan den også vise en bogmærkemappe, som du vælger i menuen.",
+  "addShortcut": "Tilføj websted",
+  "savedAsBookmark": "Gemmes også som et bogmærke i din browser.",
+  "cancel": "Annuller",
+  "siteRemoved": "{site} blev fjernet",
+  "undo": "Fortryd",
+  "bookmarkError": "Dine bogmærker kunne ikke ændres."
 }

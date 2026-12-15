@@ -1,3 +1,4 @@
+import { canAddSite } from "./lib/model.js";
 import { loadPinnedSites, loadPreferences, applyAppearance } from "./lib/preferences.js";
 import { renderPinnedSites } from "./lib/site-tiles.js";
 import { applyWallpaper, WALLPAPER_KEY } from "./lib/wallpaper.js";
@@ -27,15 +28,16 @@ try {
 window.__heliumTabPreferences = preferences;
 window.__heliumTabSites = pinned;
 
-// Draw pinned sites as soon as the parser adds their row, before its first paint, so the page
-// never shifts. Without sites, or while they are off, the row stays hidden and takes no space.
-if (pinned?.sites.length > 0) {
+// Draw pinned sites, and the plus that adds one, as soon as the parser adds their row, before its
+// first paint, so the page never shifts. While they are off, the row stays hidden and takes no
+// space.
+if (pinned) {
   const observer = new MutationObserver(() => {
     const row = document.getElementById("pinned-sites");
 
     if (row) {
       observer.disconnect();
-      renderPinnedSites(row, pinned.sites);
+      renderPinnedSites(row, pinned.sites, undefined, canAddSite(preferences, pinned.sites));
     }
   });
 

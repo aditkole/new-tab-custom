@@ -88,5 +88,16 @@
   "photoLocal": "Alleen op dit apparaat. De foto bedekt de gekozen achtergrond.",
   "clockAndDate": "Klok en datum",
   "searchShortcuts": "Zoeken en snelkoppelingen",
-  "fonts": "Lettertypen"
+  "fonts": "Lettertypen",
+  "apps": "Apps",
+  "appsFolder": "Bladwijzermap",
+  "none": "Geen",
+  "showApps": "Apps-menu",
+  "showAppsHelp": "Een menu met Google-apps in de hoek van de pagina. Als bladwijzers zijn opgenomen, kan het ook een bladwijzermap tonen die je in het menu kiest.",
+  "addShortcut": "Website toevoegen",
+  "savedAsBookmark": "Wordt ook als bladwijzer in je browser opgeslagen.",
+  "cancel": "Annuleren",
+  "siteRemoved": "{site} verwijderd",
+  "undo": "Ongedaan maken",
+  "bookmarkError": "Je bladwijzers konden niet worden gewijzigd."
 }

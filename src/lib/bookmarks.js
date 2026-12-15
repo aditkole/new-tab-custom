@@ -1,6 +1,7 @@
 // Reads the browser's bookmarks bar so its sites can join the pinned sites. The browser shows
 // its own bar only on its built-in new tab page, never on an extension's. Bookmarks are read
-// while they are shown and never stored.
+// while they are shown and never stored. A shortcut added or removed on the page while
+// bookmarks are shown is added to or deleted from the browser's bookmarks.
 import { siteTitle, siteUrl } from "./model.js";
 import { loadFavicon } from "./site-favicons.js";
 
@@ -20,6 +21,8 @@ const CHANGE_EVENTS = [
   "onChildrenReordered",
   "onImportEnded",
 ];
+
+const isFolder = (node) => node.url === undefined;
 
 export function bookmarksSupported() {
   return typeof chrome !== "undefined" && typeof chrome.permissions?.request === "function";
@@ -59,25 +62,28 @@ export function onBookmarksRevoked(listener) {
   });
 }
 
-// The entries of every bookmarks bar in the tree chrome.bookmarks.getTree() returns.
-export function barNodes(tree) {
+// Every bookmarks bar in the tree chrome.bookmarks.getTree() returns.
+export function barFolders(tree) {
   const folders = tree?.[0]?.children ?? [];
   const typed = folders.filter((folder) => folder.folderType === BAR_TYPE);
-  const bars = typed.length > 0 ? typed : folders.filter((folder) => folder.id === BAR_ID);
 
-  return bars.flatMap((bar) => bar.children ?? []);
+  return typed.length > 0 ? typed : folders.filter((folder) => folder.id === BAR_ID);
+}
+
+// The entries of every bookmarks bar in the tree.
+export function barNodes(tree) {
+  return barFolders(tree).flatMap((bar) => bar.children ?? []);
 }
 
 // What joins the pinned sites: website links, and folders that hold at least one of them.
 // Bookmarklets and browser pages are left out, since this page cannot open them. An unnamed
-// bookmark takes its site's hostname, like a pinned site.
+// bookmark takes its site's hostname, like a pinned site. A link keeps its bookmark's id, which
+// removing it needs.
 export function barItems(nodes = []) {
   const items = [];
 
   for (const node of nodes) {
-    const isFolder = node.url === undefined;
-
-    if (isFolder) {
+    if (isFolder(node)) {
       const children = barItems(node.children);
 
       if (children.length > 0) {
@@ -90,11 +96,97 @@ export function barItems(nodes = []) {
     const url = siteUrl(node.url);
 
     if (url) {
-      items.push({ url, title: siteTitle(node.title, url) });
+      items.push({ id: node.id, url, title: siteTitle(node.title, url) });
     }
   }
 
   return items;
+}
+
+// Every folder in the tree, outermost first, with how deep it lies. The tree's root has no name
+// and is left out.
+export function bookmarkFolders(tree) {
+  const folders = [];
+
+  function visit(nodes = [], depth = 0) {
+    for (const node of nodes) {
+      if (isFolder(node)) {
+        folders.push({ id: node.id, title: node.title ?? "", depth });
+        visit(node.children, depth + 1);
+      }
+    }
+  }
+
+  visit(tree?.[0]?.children);
+
+  return folders;
+}
+
+function findFolder(nodes = [], id) {
+  for (const node of nodes) {
+    if (!isFolder(node)) {
+      continue;
+    }
+
+    const found = node.id === id ? node : findFolder(node.children, id);
+
+    if (found) {
+      return found;
+    }
+  }
+
+  return null;
+}
+
+// A folder's name and the website links directly inside it, or null when the tree has no folder
+// with this id.
+export function folderSites(tree, id) {
+  const folder = id ? findFolder(tree?.[0]?.children, id) : null;
+
+  if (!folder) {
+    return null;
+  }
+
+  return { title: folder.title ?? "", sites: barItems(folder.children).filter((item) => item.url) };
+}
+
+// The whole bookmarks tree, or null where bookmarks cannot be read.
+export async function readBookmarks() {
+  if (!(await hasBookmarks())) {
+    return null;
+  }
+
+  try {
+    return await chrome.bookmarks.getTree();
+  } catch {
+    return null;
+  }
+}
+
+// Adds a bookmark to a folder of the browser's bookmarks, at its end unless a place is given.
+// Resolves to the new bookmark, or to null when the browser refuses.
+export async function addBookmark(parentId, site, index) {
+  const place = index === undefined ? {} : { index };
+
+  try {
+    return await chrome.bookmarks.create({ parentId, ...place, title: site.title, url: site.url });
+  } catch {
+    return null;
+  }
+}
+
+// Deletes a bookmark from the browser. Resolves to what it was, so it can be put back, or to
+// null when the browser refuses.
+export async function removeBookmark(id) {
+  try {
+    const [bookmark] = await chrome.bookmarks.get(id);
+
+    await chrome.bookmarks.remove(id);
+
+    return bookmark;
+  } catch {
+    return null;
+  }
 }
 
 // A row of a folder's menu. Real links, so modified and middle clicks work as in the browser.
@@ -131,6 +223,7 @@ function showIcons(list) {
 export function createBookmarks(onChange, showsIcons) {
   let reading = false;
   let items = [];
+  let barId;
   let folders = 0;
 
   function whenOpened(element, list) {
@@ -181,6 +274,7 @@ export function createBookmarks(onChange, showsIcons) {
     }
 
     items = barItems(barNodes(tree));
+    barId = barFolders(tree)[0]?.id;
     onChange();
   }
 
@@ -197,6 +291,9 @@ export function createBookmarks(onChange, showsIcons) {
 
   return {
     items: () => items,
+
+    // The folder a new shortcut is bookmarked in; undefined until the bar has been read.
+    barId: () => barId,
 
     // A folder's tile for the pinned sites row, and the menu it opens. The browser dismisses the
     // menu on Escape or a click elsewhere.
@@ -247,6 +344,7 @@ export function createBookmarks(onChange, showsIcons) {
 
       reading = false;
       items = [];
+      barId = undefined;
     },
   };
 }

@@ -88,5 +88,16 @@
   "photoLocal": "Només en aquest dispositiu. La foto cobreix el fons que has triat.",
   "clockAndDate": "Rellotge i data",
   "searchShortcuts": "Cerca i dreceres",
-  "fonts": "Tipus de lletra"
+  "fonts": "Tipus de lletra",
+  "apps": "Aplicacions",
+  "appsFolder": "Carpeta d’adreces d’interès",
+  "none": "Cap",
+  "showApps": "Menú d’aplicacions",
+  "showAppsHelp": "Un menú amb les aplicacions de Google a la cantonada de la pàgina. Amb les adreces d’interès incloses, també pot mostrar una carpeta que trieu al menú.",
+  "addShortcut": "Afegeix un lloc",
+  "savedAsBookmark": "També es desa com a adreça d’interès al navegador.",
+  "cancel": "Cancel·la",
+  "siteRemoved": "S’ha tret {site}",
+  "undo": "Desfés",
+  "bookmarkError": "No s’han pogut canviar les adreces d’interès."
 }

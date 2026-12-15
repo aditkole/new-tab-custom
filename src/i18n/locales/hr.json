@@ -88,5 +88,16 @@
   "photoLocal": "Samo na ovom uređaju. Fotografija prekriva odabranu pozadinu.",
   "clockAndDate": "Sat i datum",
   "searchShortcuts": "Pretraživanje i prečaci",
-  "fonts": "Fontovi"
+  "fonts": "Fontovi",
+  "apps": "Aplikacije",
+  "appsFolder": "Mapa oznaka",
+  "none": "Nijedna",
+  "showApps": "Izbornik aplikacija",
+  "showAppsHelp": "Izbornik s Googleovim aplikacijama u kutu stranice. Kada su oznake uključene, može prikazati i mapu oznaka koju odaberete u izborniku.",
+  "addShortcut": "Dodaj stranicu",
+  "savedAsBookmark": "Sprema se i kao oznaka u pregledniku.",
+  "cancel": "Odustani",
+  "siteRemoved": "{site} je uklonjen",
+  "undo": "Poništi",
+  "bookmarkError": "Oznake nije bilo moguće promijeniti."
 }

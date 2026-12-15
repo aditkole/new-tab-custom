@@ -35,6 +35,9 @@ export const defaults = {
   showPinnedSites: false,
   showBookmarksBar: false,
   largeSiteIcons: false,
+  showApps: true,
+  // The id of the bookmarks folder listed in the apps menu, or "" for none.
+  appsFolder: "",
   clockPosition: clockPositions.aboveSearch,
   uiFont: "system",
   monoFont: "system",
@@ -65,6 +68,9 @@ const ALLOWED = {
   dateFont: componentFonts,
   searchFont: componentFonts,
 };
+
+// The browser numbers its bookmarks and folders.
+const BOOKMARK_ID = /^\d{1,20}$/;
 
 // When and on which device a synced item last changed; see createChangeOrder.
 function readChangeOrder(value, result) {
@@ -111,10 +117,15 @@ export function readPreferences(value) {
     "showPinnedSites",
     "showBookmarksBar",
     "largeSiteIcons",
+    "showApps",
   ]) {
     if (typeof value[key] === "boolean") {
       result[key] = value[key];
     }
+  }
+
+  if (typeof value.appsFolder === "string" && BOOKMARK_ID.test(value.appsFolder)) {
+    result.appsFolder = value.appsFolder;
   }
 
   readChangeOrder(value, result);
@@ -141,6 +152,12 @@ export const PINNED_SITES_LIMIT = 8;
 export const PINNED_SITES_BYTES = 7680;
 export const SITE_TITLE_LIMIT = 40;
 export const SITE_URL_LIMIT = 2048;
+
+// Whether the row can take another shortcut: a bookmark while the bookmarks bar is shown, and a
+// pinned site while there is room for one.
+export function canAddSite(preferences, sites) {
+  return preferences.showBookmarksBar || sites.length < PINNED_SITES_LIMIT;
+}
 
 // The normalized http(s) address of a pinned site, or "" for anything else.
 export function siteUrl(value) {

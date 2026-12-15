@@ -1,8 +1,15 @@
 import { PREFERENCES_KEY } from "./model.js";
 
 // Permissions differ per device, so each device keeps its own service-icon, bookmarks and
-// suggestion choices. The suggestion engine follows the search engine of that device's browser.
-const DEVICE_KEYS = ["showServiceIcons", "showBookmarksBar", "showSuggestions", "suggestionEngine"];
+// suggestion choices. The suggestion engine follows the search engine of that device's browser,
+// and the apps menu's folder is one of that browser's own bookmark folders.
+const DEVICE_KEYS = [
+  "showServiceIcons",
+  "showBookmarksBar",
+  "showSuggestions",
+  "suggestionEngine",
+  "appsFolder",
+];
 // Stay well below chrome.storage.sync's write quota while someone types a font name.
 const WRITE_DELAY = 1000;
 // Names this device in its changes. Local storage is per device, so it is never synced.

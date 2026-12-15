@@ -88,5 +88,16 @@
   "photoLocal": "Iba na tomto zariadení. Fotka prekrýva zvolené pozadie.",
   "clockAndDate": "Hodiny a dátum",
   "searchShortcuts": "Vyhľadávanie a skratky",
-  "fonts": "Písma"
+  "fonts": "Písma",
+  "apps": "Aplikácie",
+  "appsFolder": "Priečinok záložiek",
+  "none": "Žiadny",
+  "showApps": "Ponuka aplikácií",
+  "showAppsHelp": "Ponuka aplikácií Google v rohu stránky. So zahrnutými záložkami môže zobraziť aj priečinok záložiek, ktorý si vyberiete v ponuke.",
+  "addShortcut": "Pridať web",
+  "savedAsBookmark": "Uloží sa aj ako záložka v prehliadači.",
+  "cancel": "Zrušiť",
+  "siteRemoved": "{site} odstránené",
+  "undo": "Späť",
+  "bookmarkError": "Záložky sa nepodarilo zmeniť."
 }

@@ -63,6 +63,36 @@
   </head>
 
   <body>
+    <!-- Google's apps and one bookmarks folder; apps.js fills the menu when it first opens. -->
+    <button
+      id="open-apps"
+      class="apps-button"
+      type="button"
+      popovertarget="apps-menu"
+      aria-label="Apps"
+      data-i18n-label="apps"
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path
+          d="M4.4 6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M10.4 6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M16.4 6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M4.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M16.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M4.4 18a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M10.4 18a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M16.4 18a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z"
+        />
+      </svg>
+    </button>
+
+    <div id="apps-menu" class="apps-menu" popover aria-label="Apps" data-i18n-label="apps">
+      <ul id="google-apps" class="apps-grid"></ul>
+
+      <section id="apps-folder" class="apps-folder" aria-labelledby="apps-folder-title" hidden>
+        <h2 id="apps-folder-title" class="apps-heading"></h2>
+        <ul id="apps-folder-sites" class="apps-grid"></ul>
+      </section>
+
+      <label id="apps-source" class="apps-source" hidden>
+        <span data-i18n="appsFolder">Bookmarks folder</span>
+        <select id="apps-folder-choice"></select>
+      </label>
+    </div>
+
     <main>
       <section class="start" aria-label="New tab" data-i18n-label="newTab">
         <!-- The one blurred layer behind the search field and site icons; see frost.js. -->
@@ -166,6 +196,49 @@
         <span data-i18n="customize">Customize</span>
       </button>
     </footer>
+
+    <!-- The dialog behind a plus; site-dialog.js adds a copy to the page while it is open. -->
+    <template id="add-site">
+      <dialog class="site-dialog" aria-labelledby="add-site-title" closedby="any">
+        <form data-part="form" novalidate>
+          <h2 id="add-site-title" data-i18n="addShortcut">Add shortcut</h2>
+
+          <label for="add-site-address" data-i18n="siteAddress">Site address</label>
+          <input
+            id="add-site-address"
+            data-part="address"
+            type="text"
+            inputmode="url"
+            maxlength="2048"
+            placeholder="example.com"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-describedby="add-site-error"
+            autofocus
+          />
+
+          <label for="add-site-name" data-i18n="siteName">Name (optional)</label>
+          <input
+            id="add-site-name"
+            data-part="name"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+          />
+
+          <p class="site-note" data-part="note" data-i18n="savedAsBookmark">
+            Also saved as a bookmark in your browser.
+          </p>
+          <p id="add-site-error" class="site-error" data-part="error" aria-live="polite"></p>
+
+          <div class="site-actions">
+            <button type="button" data-part="cancel" data-i18n="cancel">Cancel</button>
+            <button type="submit" class="is-primary" data-i18n="addSite">Add site</button>
+          </div>
+        </form>
+      </dialog>
+    </template>
 
     <p id="status" class="toast" role="status"></p>
   </body>

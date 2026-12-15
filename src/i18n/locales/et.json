@@ -88,5 +88,16 @@
   "photoLocal": "Ainult selles seadmes. Foto katab valitud tausta.",
   "clockAndDate": "Kell ja kuupäev",
   "searchShortcuts": "Otsing ja otseteed",
-  "fonts": "Fondid"
+  "fonts": "Fondid",
+  "apps": "Rakendused",
+  "appsFolder": "Järjehoidjate kaust",
+  "none": "Puudub",
+  "showApps": "Rakenduste menüü",
+  "showAppsHelp": "Google’i rakenduste menüü lehe nurgas. Kui järjehoidjad on kaasatud, saab see näidata ka järjehoidjate kausta, mille valid menüüs.",
+  "addShortcut": "Lisa sait",
+  "savedAsBookmark": "Salvestatakse ka brauseri järjehoidjana.",
+  "cancel": "Tühista",
+  "siteRemoved": "{site} eemaldatud",
+  "undo": "Võta tagasi",
+  "bookmarkError": "Järjehoidjaid ei saanud muuta."
 }

@@ -88,5 +88,16 @@
   "photoLocal": "Endast på den här enheten. Fotot täcker den valda bakgrunden.",
   "clockAndDate": "Klocka och datum",
   "searchShortcuts": "Sökning och genvägar",
-  "fonts": "Teckensnitt"
+  "fonts": "Teckensnitt",
+  "apps": "Appar",
+  "appsFolder": "Bokmärkesmapp",
+  "none": "Ingen",
+  "showApps": "Appmeny",
+  "showAppsHelp": "En meny med Googles appar i hörnet av sidan. När bokmärken tas med kan den också visa en bokmärkesmapp som du väljer i menyn.",
+  "addShortcut": "Lägg till webbplats",
+  "savedAsBookmark": "Sparas också som ett bokmärke i webbläsaren.",
+  "cancel": "Avbryt",
+  "siteRemoved": "{site} togs bort",
+  "undo": "Ångra",
+  "bookmarkError": "Bokmärkena kunde inte ändras."
 }

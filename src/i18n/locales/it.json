@@ -88,5 +88,16 @@
   "photoLocal": "Solo su questo dispositivo. La foto copre lo sfondo scelto.",
   "clockAndDate": "Orologio e data",
   "searchShortcuts": "Ricerca e scorciatoie",
-  "fonts": "Caratteri"
+  "fonts": "Caratteri",
+  "apps": "App",
+  "appsFolder": "Cartella dei preferiti",
+  "none": "Nessuna",
+  "showApps": "Menu delle app",
+  "showAppsHelp": "Un menu con le app Google nell’angolo della pagina. Con i preferiti inclusi, può mostrare anche una cartella dei preferiti che scegli nel menu.",
+  "addShortcut": "Aggiungi sito",
+  "savedAsBookmark": "Salvato anche come preferito nel browser.",
+  "cancel": "Annulla",
+  "siteRemoved": "{site} rimosso",
+  "undo": "Ripristina",
+  "bookmarkError": "Impossibile modificare i preferiti."
 }

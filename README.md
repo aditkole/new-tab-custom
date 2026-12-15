@@ -61,13 +61,27 @@ Disable or remove Helium New Tab on the extensions page to restore your previous
   of 32 pixels at most, which look soft on dense screens; **Sharper shortcut icons** asks each
   shortcut's site for its own large icon instead, and keeps the cached one where a site has
   none. That is the only setting that contacts websites, so it is off by default. The row is drawn with the first
-  paint and takes no space until a site is pinned.
+  paint and takes no space while shortcuts are off.
+- A plus after the last shortcut adds one without opening Customize, and each shortcut has a
+  remove button on its corner, shown while the pointer is over it or it has keyboard focus. A
+  removal offers **Undo** for a few seconds. The plus comes after the last shortcut, so with
+  eight or more it is behind the arrow with the rest. It leaves the row once eight sites are
+  pinned and the bookmarks bar is not included.
 - Your bookmarks bar among the shortcuts, because the browser shows its own bar only on its
   built-in new tab page. Turn on **Customize → Search & shortcuts → Include bookmarks bar**; the
   browser then asks for the optional `bookmarks` permission. The website links on your bookmarks
   bar follow your shortcuts, folders open as menus, and the row follows changes to your
-  bookmarks as you make them. Eight sites show in a row; an arrow under it shows the rest.
-  Bookmarklets and browser pages are left out. It is a per-device choice.
+  bookmarks as you make them. Eight sites show in a row; an arrow under it shows the rest. Bookmarklets and browser pages are left out. It is a per-device choice. While the
+  bar is included, the plus saves the new shortcut as a bookmark on that bar, so the browser
+  has it too, and removing a shortcut that is a bookmark deletes the bookmark.
+- An apps menu behind the grid of dots in the page's corner: Gmail, Calendar, Drive, Meet,
+  Docs, Sheets, Slides, Photos, YouTube, Maps, Keep and Translate, as plain links with this
+  project's own line icons. Once the page may read your bookmarks, the menu's **Bookmarks
+  folder** picker adds the sites of one folder under them, with the same plus and remove
+  buttons, which add to and delete from that folder. The menu is built when it first opens.
+  **Customize → Search & shortcuts → Apps menu** hides it.
+- A click on the logo sets it spinning like a fan coasting to a stop; more clicks push it on.
+  It stays still when the system asks for reduced motion.
 - Keyboard-accessible settings that adapt to small windows and respect reduced motion.
 - Preferences and pinned sites saved in the extension's browser profile and synced across
   devices when the browser syncs extension data. Service icons stay a per-device choice.

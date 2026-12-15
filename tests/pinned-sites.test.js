@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { translate } from "../src/i18n/languages.js";
 import {
+  canAddSite,
   PINNED_SITES_BYTES,
   PINNED_SITES_LIMIT,
   readPinnedSites,
@@ -11,9 +12,11 @@ import {
 import {
   addPinnedSite,
   movePinnedSite,
+  newSite,
   pinnedSitesBytes,
   removePinnedSite,
   renamePinnedSite,
+  restorePinnedSite,
 } from "../src/lib/pinned-sites.js";
 import { pastels, siteLetter, siteTone } from "../src/lib/site-tiles.js";
 
@@ -314,4 +317,46 @@ test("translations name the site a control acts on", () => {
   translate(root, () => "{site} entfernen");
 
   expect(button.attributes["aria-label"]).toBe("GitHub entfernen");
+});
+
+test("names the site that typed text would open, or says why there is none", () => {
+  expect(newSite("github.com")).toEqual({
+    site: { url: "https://github.com/", title: "github.com" },
+  });
+  expect(newSite(" https://example.com/docs ", " Docs ").site).toEqual({
+    url: "https://example.com/docs",
+    title: "Docs",
+  });
+
+  expect(newSite("how to pin a site")).toEqual({ error: "address" });
+  expect(newSite("javascript:alert(1)")).toEqual({ error: "address" });
+  expect(newSite("github.com", "", ["https://github.com/"])).toEqual({ error: "duplicate" });
+});
+
+test("a removed site goes back where it was", () => {
+  const sites = [site("a.example"), site("b.example"), site("c.example")];
+  const without = removePinnedSite(sites, 1);
+
+  expect(restorePinnedSite(without, sites[1], 1)).toEqual(sites);
+  expect(restorePinnedSite([], sites[1], 1)).toEqual([sites[1]]);
+});
+
+test("a removed site stays out once the list is full or has it again", () => {
+  const removed = site("gone.example");
+  const full = Array.from({ length: PINNED_SITES_LIMIT }, (_, index) => site(`${index}.example`));
+
+  expect(restorePinnedSite(full, removed, 0)).toBe(full);
+
+  const again = [site("a.example"), removed];
+
+  expect(restorePinnedSite(again, removed, 0)).toBe(again);
+});
+
+test("the row takes another shortcut while there is room or bookmarks are shown", () => {
+  const full = Array.from({ length: PINNED_SITES_LIMIT }, (_, index) => site(`${index}.example`));
+
+  expect(canAddSite({ showBookmarksBar: false }, [])).toBe(true);
+  expect(canAddSite({ showBookmarksBar: false }, full.slice(1))).toBe(true);
+  expect(canAddSite({ showBookmarksBar: false }, full)).toBe(false);
+  expect(canAddSite({ showBookmarksBar: true }, full)).toBe(true);
 });

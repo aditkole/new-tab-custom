@@ -88,5 +88,16 @@
   "photoLocal": "Nur auf diesem Gerät. Das Foto verdeckt den gewählten Hintergrund.",
   "clockAndDate": "Uhr und Datum",
   "searchShortcuts": "Suche und Verknüpfungen",
-  "fonts": "Schriftarten"
+  "fonts": "Schriftarten",
+  "apps": "Apps",
+  "appsFolder": "Lesezeichenordner",
+  "none": "Keiner",
+  "showApps": "Apps-Menü",
+  "showAppsHelp": "Ein Menü mit Google-Apps in der Ecke der Seite. Sind Lesezeichen einbezogen, kann es auch einen Lesezeichenordner anzeigen, den du im Menü auswählst.",
+  "addShortcut": "Website hinzufügen",
+  "savedAsBookmark": "Wird auch als Lesezeichen im Browser gespeichert.",
+  "cancel": "Abbrechen",
+  "siteRemoved": "{site} entfernt",
+  "undo": "Rückgängig",
+  "bookmarkError": "Die Lesezeichen konnten nicht geändert werden."
 }

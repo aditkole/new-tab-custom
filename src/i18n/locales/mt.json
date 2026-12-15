@@ -88,5 +88,16 @@
   "photoLocal": "Fuq dan l-apparat biss. Ir-ritratt jgħatti l-isfond magħżul.",
   "clockAndDate": "Arloġġ u data",
   "searchShortcuts": "Tiftix u shortcuts",
-  "fonts": "Fonts"
+  "fonts": "Fonts",
+  "apps": "Apps",
+  "appsFolder": "Folder tal-bookmarks",
+  "none": "Xejn",
+  "showApps": "Menu tal-apps",
+  "showAppsHelp": "Menu bl-apps ta’ Google fir-rokna tal-paġna. Meta l-bookmarks ikunu inklużi, jista’ juri wkoll folder tal-bookmarks li tagħżel fil-menu.",
+  "addShortcut": "Żid sit",
+  "savedAsBookmark": "Jiġi ssejvjat ukoll bħala bookmark fil-browser.",
+  "cancel": "Ikkanċella",
+  "siteRemoved": "{site} tneħħa",
+  "undo": "Reġġa’ lura",
+  "bookmarkError": "Il-bookmarks ma setgħux jinbidlu."
 }

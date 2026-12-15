@@ -88,5 +88,16 @@
   "photoLocal": "Bare på denne enheten. Bildet dekker den valgte bakgrunnen.",
   "clockAndDate": "Klokke og dato",
   "searchShortcuts": "Søk og snarveier",
-  "fonts": "Skrifter"
+  "fonts": "Skrifter",
+  "apps": "Apper",
+  "appsFolder": "Bokmerkemappe",
+  "none": "Ingen",
+  "showApps": "Appmeny",
+  "showAppsHelp": "En meny med Googles apper i hjørnet av siden. Når bokmerker er tatt med, kan den også vise en bokmerkemappe som du velger i menyen.",
+  "addShortcut": "Legg til nettsted",
+  "savedAsBookmark": "Lagres også som et bokmerke i nettleseren.",
+  "cancel": "Avbryt",
+  "siteRemoved": "{site} ble fjernet",
+  "undo": "Angre",
+  "bookmarkError": "Bokmerkene kunne ikke endres."
 }

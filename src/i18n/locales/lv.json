@@ -88,5 +88,16 @@
   "photoLocal": "Tikai šajā ierīcē. Fotoattēls pārklāj izvēlēto fonu.",
   "clockAndDate": "Pulkstenis un datums",
   "searchShortcuts": "Meklēšana un saīsnes",
-  "fonts": "Fonti"
+  "fonts": "Fonti",
+  "apps": "Lietotnes",
+  "appsFolder": "Grāmatzīmju mape",
+  "none": "Nav",
+  "showApps": "Lietotņu izvēlne",
+  "showAppsHelp": "Google lietotņu izvēlne lapas stūrī. Ja grāmatzīmes ir iekļautas, tajā var rādīt arī grāmatzīmju mapi, ko izvēlaties izvēlnē.",
+  "addShortcut": "Pievienot vietni",
+  "savedAsBookmark": "Tiek saglabāta arī kā grāmatzīme pārlūkā.",
+  "cancel": "Atcelt",
+  "siteRemoved": "{site} noņemts",
+  "undo": "Atsaukt",
+  "bookmarkError": "Grāmatzīmes neizdevās mainīt."
 }

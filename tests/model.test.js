@@ -94,6 +94,19 @@ test("large site icons are off unless turned on", () => {
   expect(readPreferences({ largeSiteIcons: 1 }).largeSiteIcons).toBe(false);
 });
 
+test("the apps menu is on unless turned off, and lists a folder only by a bookmark id", () => {
+  expect(readPreferences(null)).toMatchObject({ showApps: true, appsFolder: "" });
+  expect(readPreferences({ showApps: false, appsFolder: "1432" })).toMatchObject({
+    showApps: false,
+    appsFolder: "1432",
+  });
+
+  expect(readPreferences({ showApps: "no" }).showApps).toBe(true);
+  expect(readPreferences({ appsFolder: 12 }).appsFolder).toBe("");
+  expect(readPreferences({ appsFolder: "12; drop" }).appsFolder).toBe("");
+  expect(readPreferences({ appsFolder: "constructor" }).appsFolder).toBe("");
+});
+
 test("search suggestions are off unless turned on, from a known engine", () => {
   expect(readPreferences(null)).toMatchObject({
     showSuggestions: false,

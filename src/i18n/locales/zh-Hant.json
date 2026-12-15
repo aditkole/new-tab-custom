@@ -88,5 +88,16 @@
   "photoLocal": "僅儲存在此裝置上。相片會蓋住選取的背景。",
   "clockAndDate": "時鐘與日期",
   "searchShortcuts": "搜尋與捷徑",
-  "fonts": "字型"
+  "fonts": "字型",
+  "apps": "應用程式",
+  "appsFolder": "書籤資料夾",
+  "none": "無",
+  "showApps": "應用程式選單",
+  "showAppsHelp": "頁面角落的 Google 應用程式選單。包含書籤後，還可以顯示你在選單中選擇的書籤資料夾。",
+  "addShortcut": "新增網站",
+  "savedAsBookmark": "同時儲存為瀏覽器書籤。",
+  "cancel": "取消",
+  "siteRemoved": "已移除 {site}",
+  "undo": "復原",
+  "bookmarkError": "無法變更書籤。"
 }

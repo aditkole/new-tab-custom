@@ -88,5 +88,16 @@
   "photoLocal": "Samo na ovom uređaju. Fotografija prekriva izabranu pozadinu.",
   "clockAndDate": "Sat i datum",
   "searchShortcuts": "Pretraga i prečice",
-  "fonts": "Fontovi"
+  "fonts": "Fontovi",
+  "apps": "Aplikacije",
+  "appsFolder": "Fascikla sa obeleživačima",
+  "none": "Nijedna",
+  "showApps": "Meni aplikacija",
+  "showAppsHelp": "Meni sa Google aplikacijama u uglu stranice. Kada su obeleživači uključeni, može da prikaže i fasciklu sa obeleživačima koju izaberete u meniju.",
+  "addShortcut": "Dodaj sajt",
+  "savedAsBookmark": "Čuva se i kao obeleživač u pregledaču.",
+  "cancel": "Otkaži",
+  "siteRemoved": "{site} je uklonjen",
+  "undo": "Opozovi",
+  "bookmarkError": "Obeleživači nisu mogli da se promene."
 }

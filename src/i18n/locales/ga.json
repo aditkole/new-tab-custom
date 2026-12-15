@@ -88,5 +88,16 @@
   "photoLocal": "Ar an ngléas seo amháin. Clúdaíonn an grianghraf an cúlra roghnaithe.",
   "clockAndDate": "Clog agus dáta",
   "searchShortcuts": "Cuardach agus aicearraí",
-  "fonts": "Clónna"
+  "fonts": "Clónna",
+  "apps": "Aipeanna",
+  "appsFolder": "Fillteán leabharmharcanna",
+  "none": "Ceann ar bith",
+  "showApps": "Roghchlár aipeanna",
+  "showAppsHelp": "Roghchlár d’aipeanna Google i gcúinne an leathanaigh. Nuair a bhíonn leabharmharcanna san áireamh, is féidir leis fillteán leabharmharcanna a roghnaíonn tú sa roghchlár a thaispeáint freisin.",
+  "addShortcut": "Cuir suíomh leis",
+  "savedAsBookmark": "Sábháiltear é mar leabharmharc sa bhrabhsálaí freisin.",
+  "cancel": "Cealaigh",
+  "siteRemoved": "Baineadh {site}",
+  "undo": "Cuir ar ais",
+  "bookmarkError": "Níorbh fhéidir na leabharmharcanna a athrú."
 }

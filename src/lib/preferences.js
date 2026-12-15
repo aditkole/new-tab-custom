@@ -60,4 +60,5 @@ export function applyAppearance(preferences) {
   root.dataset.showPinnedSites = String(preferences.showPinnedSites);
   root.dataset.clockPosition = preferences.clockPosition;
   root.dataset.showBookmarksBar = String(preferences.showBookmarksBar);
+  root.dataset.showApps = String(preferences.showApps);
 }

@@ -7,6 +7,15 @@ import {
   siteUrl,
 } from "./model.js";
 
+// Messages for the reasons a site cannot be added or renamed.
+export const SITE_ERRORS = {
+  address: "siteAddressError",
+  bookmark: "bookmarkError",
+  duplicate: "siteDuplicateError",
+  full: "pinnedSitesFull",
+  size: "siteSizeError",
+};
+
 const encoder = new TextEncoder();
 // The widest change stamp readPinnedSites keeps, so a list that fits now still fits once stamped.
 const WIDEST_STAMP = { changedAt: Number.MAX_SAFE_INTEGER, changedBy: "x".repeat(64) };
@@ -31,25 +40,42 @@ export function pinnedSitesBytes(sites) {
   return encoder.encode(PINNED_SITES_KEY + json + DOUBLE_SUFFIX).length;
 }
 
-// Pins what the search field would open as a website. Returns the new list, or the reason it
-// cannot: "full", "address" for text the search field would search for, "duplicate", or "size"
-// when the list would no longer fit in one synced item.
-export function addPinnedSite(sites, address, title = "") {
-  if (sites.length >= PINNED_SITES_LIMIT) {
-    return { error: "full" };
-  }
-
+// The site that typed text names: what the search field would open as a website, with its
+// name. Returns it, or the reason there is none: "address" for text the search field would
+// search for, or "duplicate" for a site that is among shownUrls already.
+export function newSite(address, title = "", shownUrls = []) {
   const url = siteUrl(searchDestination(address).url);
 
   if (!url) {
     return { error: "address" };
   }
 
-  if (sites.some((site) => site.url === url)) {
+  if (shownUrls.includes(url)) {
     return { error: "duplicate" };
   }
 
-  const next = [...sites, { url, title: siteTitle(title, url) }];
+  return { site: { url, title: siteTitle(title, url) } };
+}
+
+// Pins what the search field would open as a website. Returns the new list, or the reason it
+// cannot: "full", the reasons newSite gives, or "size" when the list would no longer fit in one
+// synced item.
+export function addPinnedSite(sites, address, title = "") {
+  if (sites.length >= PINNED_SITES_LIMIT) {
+    return { error: "full" };
+  }
+
+  const added = newSite(
+    address,
+    title,
+    sites.map((site) => site.url),
+  );
+
+  if (added.error) {
+    return added;
+  }
+
+  const next = [...sites, added.site];
 
   if (pinnedSitesBytes(next) > PINNED_SITES_BYTES) {
     return { error: "size" };
@@ -91,4 +117,16 @@ export function movePinnedSite(sites, index, offset) {
 
 export function removePinnedSite(sites, index) {
   return sites.filter((_, position) => position !== index);
+}
+
+// Puts a removed site back where it was, unless the list has since filled up or taken the site
+// again.
+export function restorePinnedSite(sites, site, index) {
+  const isShown = sites.some((entry) => entry.url === site.url);
+
+  if (isShown || sites.length >= PINNED_SITES_LIMIT) {
+    return sites;
+  }
+
+  return [...sites.slice(0, index), site, ...sites.slice(index)];
 }
