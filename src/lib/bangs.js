@@ -6,7 +6,35 @@ export function compactCatalog(entries) {
   return entries.map(({ s, ts, u, f }) => (f === undefined ? { s, ts, u } : { s, ts, u, f }));
 }
 
-export function createBangResolver(catalog) {
+// The first bang in the text, without its "!", and the words around it.
+export function splitBang(text) {
+  const match = /(?:^|\s)!(\S+)/u.exec(text);
+
+  if (!match) {
+    return null;
+  }
+
+  const query = [
+    text.slice(0, match.index).trim(),
+    text.slice(match.index + match[0].length).trim(),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return { trigger: match[1], query };
+}
+
+// An exact trigger comes first, then the shortest, then by alphabet.
+function byClosestTrigger(prefix) {
+  return (a, b) =>
+    Number(b.trigger === prefix) - Number(a.trigger === prefix) ||
+    a.trigger.length - b.trigger.length ||
+    a.trigger.localeCompare(b.trigger);
+}
+
+// The catalog by trigger: resolve(text) gives a bang's destination, has(trigger) says whether a
+// bang exists, and complete(prefix, limit) lists the bangs that start with what was typed.
+export function createBangs(catalog) {
   const bangs = new Map();
 
   for (const entry of catalog) {
@@ -17,20 +45,51 @@ export function createBangResolver(catalog) {
     }
   }
 
-  return function resolveBang(text) {
-    const match = /(?:^|\s)!(\S+)/u.exec(text);
-    const entry = match && bangs.get(match[1].toLowerCase());
+  function has(trigger) {
+    return bangs.has(trigger.toLowerCase());
+  }
+
+  // One row per service, under its closest trigger.
+  function complete(typed, limit) {
+    const prefix = typed.toLowerCase();
+    const matches = [];
+    const services = new Set();
+
+    for (const [trigger, entry] of bangs) {
+      if (trigger.startsWith(prefix)) {
+        matches.push({ trigger, service: entry.s, entry });
+      }
+    }
+
+    matches.sort(byClosestTrigger(prefix));
+
+    const result = [];
+
+    for (const { trigger, service, entry } of matches) {
+      if (services.has(entry)) {
+        continue;
+      }
+
+      services.add(entry);
+      result.push({ trigger, service });
+
+      if (result.length === limit) {
+        break;
+      }
+    }
+
+    return result;
+  }
+
+  function resolve(text) {
+    const bang = splitBang(text);
+    const entry = bang && bangs.get(bang.trigger.toLowerCase());
 
     if (!entry) {
       return null;
     }
 
-    const query = [
-      text.slice(0, match.index).trim(),
-      text.slice(match.index + match[0].length).trim(),
-    ]
-      .filter(Boolean)
-      .join(" ");
+    const { query } = bang;
 
     try {
       const template = new URL(entry.u);
@@ -77,5 +136,11 @@ export function createBangResolver(catalog) {
     }
 
     return null;
-  };
+  }
+
+  return { resolve, has, complete };
+}
+
+export function createBangResolver(catalog) {
+  return createBangs(catalog).resolve;
 }

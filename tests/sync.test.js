@@ -32,11 +32,29 @@ function fakeStorage(initial = {}) {
 
 test("device-only keys stay local when merging synced preferences", () => {
   const merged = mergeSynced(
-    { theme: "dark", showServiceIcons: true, showBookmarksBar: false },
-    { theme: "light", showServiceIcons: false, showBookmarksBar: true },
+    {
+      theme: "dark",
+      showServiceIcons: true,
+      showBookmarksBar: false,
+      showSuggestions: false,
+      suggestionEngine: "google",
+    },
+    {
+      theme: "light",
+      showServiceIcons: false,
+      showBookmarksBar: true,
+      showSuggestions: true,
+      suggestionEngine: "kagi",
+    },
   );
 
-  expect(merged).toEqual({ theme: "dark", showServiceIcons: false, showBookmarksBar: true });
+  expect(merged).toEqual({
+    theme: "dark",
+    showServiceIcons: false,
+    showBookmarksBar: true,
+    showSuggestions: true,
+    suggestionEngine: "kagi",
+  });
   expect(mergeSynced(undefined, {})).toBeUndefined();
   expect(mergeSynced("bad", {})).toBeUndefined();
 });

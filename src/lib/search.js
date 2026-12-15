@@ -1,13 +1,15 @@
 import { searchDestination } from "./address.js";
-import { createBangResolver } from "./bangs.js";
+import { createBangs } from "./bangs.js";
+import { planSuggestions, SUGGESTION_KINDS } from "./suggestions.js";
 
 // The build writes a compact catalog here; tests read the full source snapshot.
 const CATALOG_URL = new URL("../data/bangs.json", import.meta.url);
-let resolverRequest;
+const HAS_BANG = /(?:^|\s)!\S+/;
+let bangsRequest;
 
 // Fetch and parse the catalog only when the input contains a bang. Retry after failures.
-function loadBangResolver() {
-  resolverRequest ??= fetch(CATALOG_URL)
+function loadBangs() {
+  bangsRequest ??= fetch(CATALOG_URL)
     .then((response) => {
       if (!response.ok) {
         throw new Error("Bang catalog unavailable");
@@ -15,23 +17,41 @@ function loadBangResolver() {
 
       return response.json();
     })
-    .then(createBangResolver)
+    .then(createBangs)
     .catch((error) => {
-      resolverRequest = undefined;
+      bangsRequest = undefined;
       throw error;
     });
 
-  return resolverRequest;
+  return bangsRequest;
 }
 
 export async function resolveSearchDestination(value) {
   const destination = searchDestination(value);
 
-  if (!destination.query || !/(?:^|\s)!\S+/.test(destination.query)) {
+  if (!destination.query || !HAS_BANG.test(destination.query)) {
     return destination;
   }
 
-  const resolveBang = await loadBangResolver();
+  const bangs = await loadBangs();
 
-  return resolveBang(destination.query) ?? destination;
+  return bangs.resolve(destination.query) ?? destination;
+}
+
+const NO_BANGS = { has: () => false, complete: () => [] };
+
+// What to suggest for the text in the search field; see planSuggestions. An address gets
+// nothing, since it opens as typed. Without the catalog, the text is suggested for as it is.
+export async function suggestionPlan(value, limit) {
+  const destination = searchDestination(value);
+
+  if (destination.url || !destination.query) {
+    return { kind: SUGGESTION_KINDS.none };
+  }
+
+  const bangs = HAS_BANG.test(destination.query)
+    ? await loadBangs().catch(() => NO_BANGS)
+    : NO_BANGS;
+
+  return planSuggestions(value.trimStart(), bangs, limit);
 }

@@ -94,6 +94,23 @@ test("large site icons are off unless turned on", () => {
   expect(readPreferences({ largeSiteIcons: 1 }).largeSiteIcons).toBe(false);
 });
 
+test("search suggestions are off unless turned on, from a known engine", () => {
+  expect(readPreferences(null)).toMatchObject({
+    showSuggestions: false,
+    suggestionEngine: "google",
+  });
+  expect(readPreferences({ showSuggestions: true, suggestionEngine: "kagi" })).toMatchObject({
+    showSuggestions: true,
+    suggestionEngine: "kagi",
+  });
+
+  expect(readPreferences({ showSuggestions: "yes" }).showSuggestions).toBe(false);
+  expect(readPreferences({ suggestionEngine: "constructor" }).suggestionEngine).toBe("google");
+  expect(readPreferences({ suggestionEngine: "https://evil.example/" }).suggestionEngine).toBe(
+    "google",
+  );
+});
+
 test("the bookmarks bar is off unless turned on", () => {
   expect(readPreferences(null).showBookmarksBar).toBe(false);
   expect(readPreferences({ showBookmarksBar: true }).showBookmarksBar).toBe(true);

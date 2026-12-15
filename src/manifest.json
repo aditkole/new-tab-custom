@@ -8,6 +8,15 @@
   },
   "permissions": ["search", "storage"],
   "optional_permissions": ["favicon", "bookmarks"],
+  "optional_host_permissions": [
+    "https://suggestqueries.google.com/*",
+    "https://ac.duckduckgo.com/*",
+    "https://search.brave.com/*",
+    "https://api.bing.com/*",
+    "https://www.startpage.com/*",
+    "https://ac.ecosia.org/*",
+    "https://kagi.com/*"
+  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
   },

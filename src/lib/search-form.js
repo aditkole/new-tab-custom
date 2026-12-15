@@ -2,6 +2,7 @@ import { resolveSearchDestination } from "./search.js";
 import { createSearchIcon } from "./search-icon.js";
 import { SEARCH_KEY_ACTIONS, searchKeyAction } from "./search-keys.js";
 import { cachedServiceIconUrl, markIconTone, serviceIconsSupported } from "./service-icons.js";
+import { createSuggestionList } from "./suggestion-list.js";
 
 // Where results open. The first three are chrome.search.query dispositions; it has none for
 // background tabs, so those search in a tab opened with chrome.tabs.create instead.
@@ -12,7 +13,15 @@ const DISPOSITIONS = {
   backgroundTab: "BACKGROUND_TAB",
 };
 
-export function createSearchForm({ form, input, icon, service, getPreferences, onError }) {
+export function createSearchForm({
+  form,
+  input,
+  icon,
+  service,
+  suggestions,
+  getPreferences,
+  onError,
+}) {
   const submitButton = form.querySelector('[type="submit"]');
   const nativeSearch = typeof chrome !== "undefined" && typeof chrome.search?.query === "function";
   const showSearchIcon = createSearchIcon(icon, markIconTone);
@@ -20,6 +29,9 @@ export function createSearchForm({ form, input, icon, service, getPreferences, o
 
   async function updatePreview() {
     const request = ++revision;
+
+    suggestionList.sync();
+
     const showServiceIcons = getPreferences().showServiceIcons && serviceIconsSupported();
     let destination;
 
@@ -115,6 +127,8 @@ export function createSearchForm({ form, input, icon, service, getPreferences, o
   }
 
   async function submit(disposition) {
+    suggestionList.close();
+
     try {
       const destination = await resolveSearchDestination(input.value);
 
@@ -143,6 +157,24 @@ export function createSearchForm({ form, input, icon, service, getPreferences, o
     }
   }
 
+  // A middle click on a suggestion opens a background tab, as on the submit button; other
+  // clicks follow their modifier keys.
+  function suggestionDisposition(event) {
+    if (event.type !== "auxclick") {
+      return dispositionFor(event);
+    }
+
+    return event.shiftKey ? DISPOSITIONS.newTab : DISPOSITIONS.backgroundTab;
+  }
+
+  const suggestionList = createSuggestionList({
+    input,
+    list: suggestions,
+    getPreferences,
+    onSearch: (event) => void submit(suggestionDisposition(event)),
+    onEdit: updatePreview,
+  });
+
   input.addEventListener("input", updatePreview);
 
   form.addEventListener("submit", (event) => {
@@ -152,6 +184,10 @@ export function createSearchForm({ form, input, icon, service, getPreferences, o
 
   // Plain Enter and clicks submit the form; modified ones open elsewhere instead.
   input.addEventListener("keydown", (event) => {
+    if (suggestionList.handleKey(event)) {
+      return;
+    }
+
     const disposition = dispositionFor(event);
 
     if (event.key !== "Enter" || event.isComposing || disposition === DISPOSITIONS.currentTab) {

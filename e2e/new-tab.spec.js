@@ -1690,10 +1690,11 @@ test("over Shimmer, one frosted layer is cut to the search field and site icons"
   expect(both.layer).toEqual(both.glass);
   expect(both.layer[3]).toBeGreaterThan(alone.layer[3]);
 
-  // No element blurs on its own: the layer does it once for all of them.
+  // Nothing on the page blurs on its own: the layer does it once for all of the glass.
   const blurred = await page.evaluate(() =>
     [...document.querySelectorAll("body *")]
       .filter((element) => getComputedStyle(element).backdropFilter !== "none")
+      .filter((element) => element.checkVisibility())
       .map((element) => element.id || element.className),
   );
 
@@ -1704,4 +1705,305 @@ test("a plain page has no frosted layer", async ({ page }) => {
   await page.goto("/");
 
   expect((await frost(page)).shown).toBe(false);
+});
+
+// A browser that grants a search engine's host when asked, and engines that answer with three
+// suggestions for whatever they are asked. Returns the requests the engines received.
+async function provideSuggestions(page, { grants = true } = {}) {
+  const asked = [];
+
+  await page.addInitScript((grantsHosts) => {
+    const KEY = "grantedOrigins";
+    const granted = () => JSON.parse(sessionStorage.getItem(KEY) ?? "[]");
+    const save = (origins) => sessionStorage.setItem(KEY, JSON.stringify(origins));
+
+    window.chrome ??= {};
+    window.chrome.permissions = {
+      async request({ origins = [] }) {
+        if (grantsHosts) {
+          save([...granted(), ...origins]);
+        }
+
+        return grantsHosts;
+      },
+
+      async contains({ origins = [] }) {
+        return origins.every((origin) => granted().includes(origin));
+      },
+
+      async remove({ origins = [] }) {
+        save(granted().filter((origin) => !origins.includes(origin)));
+
+        return true;
+      },
+    };
+  }, grants);
+
+  await page.route(/^https:\/\/(suggestqueries\.google\.com|ac\.duckduckgo\.com)\//, (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const query = url.searchParams.get("q");
+
+    asked.push({ host: url.hostname, query, headers: request.headers() });
+
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify([query, [`${query} one`, `${query} two`, `${query} three`]]),
+    });
+  });
+
+  return asked;
+}
+
+async function turnOnSuggestions(page) {
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+  await page.getByRole("switch", { name: "Search suggestions" }).check();
+  await page.keyboard.press("Escape");
+}
+
+const suggestionList = (page) => page.getByRole("listbox", { name: "Suggestions" });
+// Longer than the pause the page waits for before it asks an engine.
+const TYPING_PAUSE = 400;
+
+test("the suggestions setting is hidden where no engine can be reached", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+
+  await expect(page.getByRole("switch", { name: "Type anywhere to search" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Search suggestions" })).toBeHidden();
+});
+
+test("nothing is suggested or sent until suggestions are turned on", async ({ page }) => {
+  const asked = await provideSuggestions(page);
+
+  await page.goto("/");
+  await page.locator("#search").fill("quiet");
+  await page.waitForTimeout(TYPING_PAUSE);
+
+  await expect(suggestionList(page)).toBeHidden();
+  await expect(page.locator("#search")).not.toHaveAttribute("role", "combobox");
+  expect(asked).toEqual([]);
+});
+
+test("a declined permission leaves suggestions off", async ({ page }) => {
+  const asked = await provideSuggestions(page, { grants: false });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+  await page.getByRole("switch", { name: "Search suggestions" }).click();
+
+  await expect(page.getByRole("switch", { name: "Search suggestions" })).not.toBeChecked();
+
+  await page.keyboard.press("Escape");
+  await page.locator("#search").fill("quiet");
+  await page.waitForTimeout(TYPING_PAUSE);
+
+  expect(asked).toEqual([]);
+});
+
+test("typing lists the engine's suggestions over the shortcuts without moving them", async ({
+  page,
+}) => {
+  const asked = await provideSuggestions(page);
+
+  await savePinnedSites(page, [{ url: "https://example.com/", title: "Example" }]);
+  await page.reload();
+  await turnOnSuggestions(page);
+
+  const row = await page.locator("#pinned-sites").boundingBox();
+  const field = await page.locator("#search-form").boundingBox();
+
+  await page.locator("#search").pressSequentially("quiet", { delay: 20 });
+
+  await expect(page.getByRole("option")).toHaveText(["quiet one", "quiet two", "quiet three"]);
+  await expect(page.locator("#search")).toHaveAttribute("aria-expanded", "true");
+
+  // One request for the whole word, with nothing that says who is asking or from where.
+  expect(asked.map(({ host, query }) => [host, query])).toEqual([
+    ["suggestqueries.google.com", "quiet"],
+  ]);
+  expect(asked[0].headers.cookie).toBeUndefined();
+  expect(asked[0].headers.referer).toBeUndefined();
+
+  const list = await suggestionList(page).boundingBox();
+
+  expect(list.y).toBeGreaterThan(field.y + field.height);
+  expect(list.y + list.height).toBeGreaterThan(row.y);
+  expect(await page.locator("#pinned-sites").boundingBox()).toEqual(row);
+  expect(await page.locator("#search-form").boundingBox()).toEqual(field);
+
+  // Leaving the field puts the list away.
+  await page.locator("#search").blur();
+
+  await expect(suggestionList(page)).toBeHidden();
+});
+
+test("arrow keys put a suggestion in the field and Escape brings back what was typed", async ({
+  page,
+}) => {
+  await provideSuggestions(page);
+  await page.goto("/");
+  await turnOnSuggestions(page);
+
+  const search = page.locator("#search");
+
+  await search.fill("quiet");
+  await expect(page.getByRole("option")).toHaveCount(3);
+
+  await search.press("ArrowDown");
+  await search.press("ArrowDown");
+
+  await expect(search).toHaveValue("quiet two");
+  await expect(page.getByRole("option", { selected: true })).toHaveText("quiet two");
+  await expect(search).toHaveAttribute("aria-activedescendant", "search-suggestions-1");
+
+  // Past the first row is the typed text again, then the last row.
+  await search.press("ArrowUp");
+  await search.press("ArrowUp");
+
+  await expect(search).toHaveValue("quiet");
+  await expect(page.getByRole("option", { selected: true })).toHaveCount(0);
+
+  await search.press("ArrowUp");
+
+  await expect(search).toHaveValue("quiet three");
+
+  // The first Escape closes the list and keeps the field; the second leaves the field.
+  await search.press("Escape");
+
+  await expect(suggestionList(page)).toBeHidden();
+  await expect(search).toHaveValue("quiet");
+  await expect(search).toBeFocused();
+
+  await search.press("Escape");
+
+  await expect(search).not.toBeFocused();
+});
+
+test("Enter searches for the highlighted suggestion and a click searches for the one clicked", async ({
+  page,
+}) => {
+  await provideSuggestions(page);
+  await page.goto("/");
+  await turnOnSuggestions(page);
+
+  await page.locator("#search").fill("quiet");
+  await expect(page.getByRole("option")).toHaveCount(3);
+  await page.locator("#search").press("ArrowDown");
+  await page.locator("#search").press("Enter");
+
+  await page.waitForURL("https://duckduckgo.com/?q=quiet%20one");
+
+  await page.goBack();
+  await page.locator("#search").fill("loud");
+  await page.getByRole("option", { name: "loud three" }).click();
+
+  await page.waitForURL("https://duckduckgo.com/?q=loud%20three");
+});
+
+test("after a bang, the engine is asked for the words only and the pick keeps the bang", async ({
+  page,
+}) => {
+  const asked = await provideSuggestions(page);
+
+  await page.goto("/");
+  await turnOnSuggestions(page);
+  await page.locator("#search").fill("quiet !yt");
+
+  await expect(page.getByRole("option")).toHaveText(["quiet one", "quiet two", "quiet three"]);
+  expect(asked.map(({ query }) => query)).toEqual(["quiet"]);
+
+  await page.locator("#search").press("ArrowDown");
+
+  await expect(page.locator("#search")).toHaveValue("!yt quiet one");
+  await expect(page.locator("#search-service")).toHaveText("YouTube");
+
+  await page.getByRole("option", { name: "quiet two" }).click();
+
+  await page.waitForURL("https://www.youtube.com/results?search_query=quiet+two");
+});
+
+test("a bang being typed lists bangs from the catalog and asks no engine", async ({ page }) => {
+  const asked = await provideSuggestions(page);
+
+  await page.goto("/");
+  await turnOnSuggestions(page);
+
+  const search = page.locator("#search");
+
+  await search.fill("quiet !yt");
+  await expect(page.getByRole("option")).toHaveCount(3);
+  await search.fill("loud !youtub");
+
+  await expect(page.getByRole("option").first()).toHaveText("!youtubeYouTube");
+
+  // Highlighting a bang leaves the typed text; Enter completes the bang instead of searching.
+  await search.press("ArrowDown");
+
+  await expect(search).toHaveValue("loud !youtub");
+
+  await search.press("Enter");
+
+  await expect(search).toHaveValue("loud !youtube ");
+  await expect(search).toBeFocused();
+  await expect(page.locator("#search-service")).toHaveText("YouTube");
+  await expect(page.getByRole("option")).toHaveText(["loud one", "loud two", "loud three"]);
+  expect(page.url()).toMatch(/^http:\/\/127\.0\.0\.1/);
+
+  // Only the words went out, never a bang.
+  expect(asked.map(({ query }) => query)).toEqual(["quiet", "loud"]);
+});
+
+test("addresses get no suggestions", async ({ page }) => {
+  const asked = await provideSuggestions(page);
+
+  await page.goto("/");
+  await turnOnSuggestions(page);
+  await page.locator("#search").fill("example.com/page");
+  await page.waitForTimeout(TYPING_PAUSE);
+
+  await expect(suggestionList(page)).toBeHidden();
+  expect(asked).toEqual([]);
+});
+
+test("another engine is asked once it is chosen, and the first gives its permission back", async ({
+  page,
+}) => {
+  const asked = await provideSuggestions(page);
+
+  await page.goto("/");
+  await turnOnSuggestions(page);
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.getByLabel("Suggestions from").selectOption("duckduckgo");
+  await page.keyboard.press("Escape");
+  await page.locator("#search").fill("quiet");
+
+  await expect(page.getByRole("option")).toHaveCount(3);
+  expect(asked.map(({ host }) => host)).toEqual(["ac.duckduckgo.com"]);
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("grantedOrigins")))).toEqual([
+    "https://ac.duckduckgo.com/*",
+  ]);
+
+  // Turning suggestions off gives that one back as well.
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.getByRole("switch", { name: "Search suggestions" }).uncheck();
+
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("grantedOrigins"))))
+    .toEqual([]);
+});
+
+test("suggestions turn themselves off when the engine's permission is gone", async ({ page }) => {
+  await provideSuggestions(page);
+  await savePreferences(page, { showSuggestions: true });
+  await page.reload();
+
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("helium-tab")).showSuggestions))
+    .toBe(false);
 });

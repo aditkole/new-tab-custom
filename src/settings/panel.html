@@ -175,6 +175,30 @@
         Typing on this page goes straight to the search field. When this is off, press / first.
       </p>
 
+      <div id="suggestions-setting">
+        <div class="setting">
+          <label for="show-suggestions" data-i18n="showSuggestions">Search suggestions</label>
+          <input
+            id="show-suggestions"
+            type="checkbox"
+            role="switch"
+            aria-describedby="suggestions-help"
+          />
+        </div>
+
+        <p id="suggestions-help" class="setting-help" data-i18n="showSuggestionsHelp">
+          Suggests searches and bangs as you type. What you type is sent to the search engine chosen
+          below. Turning this on asks for permission to reach it.
+        </p>
+
+        <div class="setting">
+          <label for="suggestion-engine" data-i18n="suggestionEngine">Suggestions from</label>
+          <span class="select-control">
+            <select id="suggestion-engine" aria-describedby="suggestions-help"></select>
+          </span>
+        </div>
+      </div>
+
       <div id="service-icons-setting">
         <div class="setting">
           <label for="show-service-icons" data-i18n="showServiceIcons">Show service icons</label>

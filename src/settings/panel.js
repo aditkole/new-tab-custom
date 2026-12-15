@@ -17,6 +17,8 @@ import {
 } from "../lib/pinned-sites.js";
 import { serviceIconsSupported } from "../lib/service-icons.js";
 import { showSiteFavicons } from "../lib/site-favicons.js";
+import { suggestionEngines } from "../lib/suggestion-engines.js";
+import { suggestionsSupported } from "../lib/suggestions.js";
 import { createSiteIcon } from "../lib/site-tiles.js";
 import {
   clearWallpaper,
@@ -122,6 +124,15 @@ export function createSettings({
     find("bookmarks-bar-setting").hidden = true;
   }
 
+  // The preview cannot ask for a search engine's host, so it cannot show suggestions.
+  if (!suggestionsSupported()) {
+    find("suggestions-setting").hidden = true;
+  }
+
+  for (const [key, engine] of Object.entries(suggestionEngines)) {
+    find("suggestion-engine").add(new Option(engine.name, key));
+  }
+
   const byName = Object.entries(languages).sort(([, a], [, b]) => a.localeCompare(b, "en"));
 
   for (const [code, name] of byName) {
@@ -137,6 +148,8 @@ export function createSettings({
     ["show-date", "showDate"],
     ["clock-position", "clockPosition"],
     ["type-to-search", "typeToSearch"],
+    ["show-suggestions", "showSuggestions"],
+    ["suggestion-engine", "suggestionEngine"],
     ["show-pinned-sites", "showPinnedSites"],
     ["show-service-icons", "showServiceIcons"],
     ["large-site-icons", "largeSiteIcons"],

@@ -22,6 +22,13 @@ import {
 } from "./lib/service-icons.js";
 import { createFrost } from "./lib/frost.js";
 import { showSiteFavicons } from "./lib/site-favicons.js";
+import { engineOrigin } from "./lib/suggestion-engines.js";
+import {
+  hasSuggestions,
+  onSuggestionsRevoked,
+  releaseSuggestions,
+  requestSuggestions,
+} from "./lib/suggestions.js";
 import { renderPinnedSites } from "./lib/site-tiles.js";
 import { applyWallpaper, WALLPAPER_KEY } from "./lib/wallpaper.js";
 import {
@@ -134,6 +141,7 @@ const searchForm = createSearchForm({
   input: $("search"),
   icon: $("search-icon"),
   service: $("search-service"),
+  suggestions: $("search-suggestions"),
   getPreferences: () => preferences,
   onError: () => notify(translator.text("searchError")),
 });
@@ -267,6 +275,14 @@ $("open-settings").addEventListener("click", async () => {
             return requestBookmarks().then(showBookmarksBarWithIcons);
           }
 
+          if (key === "showSuggestions") {
+            return showSuggestions(value);
+          }
+
+          if (key === "suggestionEngine") {
+            return changeSuggestionEngine(value);
+          }
+
           updatePreference(key, value);
         },
         onPinnedSitesChange: updatePinnedSites,
@@ -346,6 +362,61 @@ if (preferences.showServiceIcons) {
   void hasServiceIcons().then((granted) => {
     if (!granted) {
       disableServiceIcons();
+    }
+  });
+}
+
+// Suggestions reach one search engine's host, which the browser asks about when they are turned
+// on. Turning them off gives that permission back.
+async function showSuggestions(wanted) {
+  const engine = preferences.suggestionEngine;
+
+  if (!wanted) {
+    updatePreference("showSuggestions", false);
+    void releaseSuggestions(engine);
+
+    return;
+  }
+
+  updatePreference("showSuggestions", await requestSuggestions(engine));
+}
+
+// While suggestions are on, another engine needs its own permission first. Declining keeps the
+// engine that was in use.
+async function changeSuggestionEngine(engine) {
+  const previous = preferences.suggestionEngine;
+
+  if (!preferences.showSuggestions) {
+    updatePreference("suggestionEngine", engine);
+
+    return;
+  }
+
+  if (await requestSuggestions(engine)) {
+    updatePreference("suggestionEngine", engine);
+    void releaseSuggestions(previous);
+  }
+}
+
+// Turn suggestions off when the engine's permission was removed, such as from the extensions
+// page.
+function disableSuggestions() {
+  if (preferences.showSuggestions) {
+    updatePreference("showSuggestions", false);
+    settings?.refresh();
+  }
+}
+
+onSuggestionsRevoked((origins) => {
+  if (origins.includes(engineOrigin(preferences.suggestionEngine))) {
+    disableSuggestions();
+  }
+});
+
+if (preferences.showSuggestions) {
+  void hasSuggestions(preferences.suggestionEngine).then((granted) => {
+    if (!granted) {
+      disableSuggestions();
     }
   });
 }

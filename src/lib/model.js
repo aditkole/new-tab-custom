@@ -1,4 +1,5 @@
 import { languages } from "../i18n/languages.js";
+import { DEFAULT_SUGGESTION_ENGINE, suggestionEngines } from "./suggestion-engines.js";
 
 export const PREFERENCES_KEY = "helium-tab";
 // Pinned sites sync as their own item, so the list stays within sync's per-item size limit.
@@ -29,6 +30,8 @@ export const defaults = {
   showDate: true,
   showServiceIcons: false,
   typeToSearch: true,
+  showSuggestions: false,
+  suggestionEngine: DEFAULT_SUGGESTION_ENGINE,
   showPinnedSites: false,
   showBookmarksBar: false,
   largeSiteIcons: false,
@@ -53,6 +56,7 @@ const ALLOWED = {
   background: ["blend", "helium"],
   backdrop: Object.values(backdrops),
   clockPosition: Object.values(clockPositions),
+  suggestionEngine: Object.keys(suggestionEngines),
   theme: ["system", "light", "dark"],
   timeFormat: ["auto", "12h", "24h"],
   uiFont: fontSources,
@@ -103,6 +107,7 @@ export function readPreferences(value) {
     "showDate",
     "showServiceIcons",
     "typeToSearch",
+    "showSuggestions",
     "showPinnedSites",
     "showBookmarksBar",
     "largeSiteIcons",

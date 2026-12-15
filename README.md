@@ -101,6 +101,18 @@ this one and remove movement, so Customize fades in place instead of sliding.
 Unknown bangs keep the search icon. Pinned sites use the same cache, and sites without a
 cached icon keep their letter. The localhost preview cannot show service icons.
 Custom address-bar shortcuts are not included.
+
+**Customize → Search & shortcuts → Search suggestions** is off by default. While it is on, a
+short list drops from the search field over the shortcuts as you type; arrow keys put a
+suggestion in the field, Enter searches for it, and Escape brings back what you typed. The
+browser does not tell extensions which search engine it uses, so pick yours under **Suggestions
+from**: Google, DuckDuckGo, Brave Search, Bing, Startpage, Ecosia or Kagi. The browser asks
+for permission to reach that engine's suggestion host when you turn the setting on.
+Suggestions work with bangs. A bang being typed, such as `!y`, lists matching bangs from the
+bundled catalog without sending anything. After a recognized bang, as in `!yt quiet music`,
+the engine is asked about `quiet music` only, and the suggestion you pick keeps the bang, so
+it opens on the bang's site. Website addresses get no suggestions. The localhost preview
+cannot show suggestions.
 The localhost preview supports the same local bangs and uses DuckDuckGo for ordinary searches.
 
 ## Development

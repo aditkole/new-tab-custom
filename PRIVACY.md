@@ -45,6 +45,17 @@ extension reads your bookmarks bar each time this page opens, and when your book
 to show its sites after your shortcuts. Bookmarks are never copied into the extension's storage,
 synced, changed, or sent anywhere. The choice stays on this device.
 
+**Customize → Search & shortcuts → Search suggestions** is off by default. An extension cannot
+see which search engine the browser uses, so you choose one under **Suggestions from**. Turning
+the setting on asks for permission to reach that one engine's suggestion host and nothing else.
+While it is on, the words in the search field are sent to that engine as you type, before you
+press Enter, so it can answer with suggestions. The request carries no cookies and no referrer;
+the engine still sees your IP address, as it does when you search. A recognized bang, such as
+`!yt`, is left out of what is sent, and so is anything that reads as a website address. Bangs
+suggested while you type one come from the bundled catalog and send nothing. Answers are kept in
+memory until the page closes. Turning the setting off, or choosing another engine, gives the
+permission back. The choice stays on this device.
+
 The bang catalog ships with the extension. Maintainers update this snapshot manually
 with extension releases. The extension does not download or cache bang catalogs.
 

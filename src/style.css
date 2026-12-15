@@ -291,6 +291,7 @@ h1 {
 }
 
 #search-form {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -440,6 +441,87 @@ h1 {
 
 #search::placeholder {
   color: var(--secondary);
+}
+
+/* Suggestions drop from the search field over whatever follows it, and move nothing. */
+.search-suggestions {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 8px);
+  inset-inline: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px #0000002e;
+  font-family: var(--search-font, var(--interface-font, system-ui));
+  font-size: 15px;
+  text-align: start;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.suggestion:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.suggestion[aria-selected="true"] {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+/* A search carries the search icon; a bang carries its trigger instead. */
+.suggestion:not(.is-bang)::before {
+  content: "";
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--secondary);
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>')
+    center / contain no-repeat;
+}
+
+.suggestion-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-text > b {
+  font-weight: 600;
+}
+
+.suggestion-bang {
+  flex-shrink: 0;
+  font-family: var(--mono-font, ui-monospace, monospace);
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.is-bang > .suggestion-text {
+  color: var(--secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .search-suggestions {
+    transition: opacity 120ms ease;
+  }
+
+  @starting-style {
+    .search-suggestions {
+      opacity: 0;
+    }
+  }
 }
 
 .search-submit {
@@ -701,6 +783,17 @@ h1 {
   #search-form {
     background: var(--glass);
     box-shadow: var(--glass-edge);
+  }
+
+  /* The list lies over the site icons, so its glass is heavier and blurs what is under it
+     itself. It is open only while someone types, so that blur is paid for only then. */
+  :root:is([data-backdrop="shimmer"], [data-wallpaper]) .search-suggestions {
+    background: color-mix(in srgb, var(--surface) 74%, transparent);
+    box-shadow:
+      0 12px 32px #0000002e,
+      var(--glass-edge);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
   }
 
   #search-form:focus-within {
